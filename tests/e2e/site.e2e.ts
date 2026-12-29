@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 const PAGES = [
+  ['overview', '工廠總覽'],
   ['ask', '問數據'],
   ['report', '月報表'],
   ['metrics', '指標口徑'],
@@ -24,6 +25,8 @@ for (const [path, title] of PAGES) {
     const errors = watchErrors(page);
     await page.goto(`./#/${path}`);
     await expect(page.locator('h1')).toHaveText(path === 'about' ? '關於這個 Demo' : title);
+    // 3D 場景下載完才有標籤；手機預設是平面圖
+    if (path === 'overview' && info.project.name === 'desktop') await expect(page.locator('#scene canvas')).toBeVisible();
     await page.screenshot({ path: `screenshots/${info.project.name}-${path}.png`, fullPage: true });
 
     // 整頁不能左右捲；寬的表格只能在自己的框裡捲
@@ -65,7 +68,7 @@ for (const [path, title] of PAGES) {
 
 test('預設身分的主要流程：看依據、換題目、換身分、查紀錄', async ({ page }, info) => {
   const errors = watchErrors(page);
-  await page.goto('./');
+  await page.goto('./#/ask');
   await expect(page.locator('#role')).toHaveValue('plant');
   await expect(page.locator('#answer tr[data-metric="yield"] .value')).toHaveText(/^\d+\.\d%$/);
   await expect(page.locator('#answer tr[data-metric="margin"]')).toContainText('不可看');
@@ -97,7 +100,7 @@ test('預設身分的主要流程：看依據、換題目、換身分、查紀�
 });
 
 test('重新整理後紀錄還在，恢復示範資料後回到一開始', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#/ask');
   await page.locator('#example-2').click();
   await expect(page.locator('#result-title')).toHaveText('今年每個月的良率');
   await page.reload();
@@ -122,7 +125,7 @@ test('資料管理員改權限，廠長那邊立刻生效', async ({ page }, inf
 test('沒有接 AI 的版本：不連任何外部網址，並寫明是規則模擬', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (request) => !request.url().startsWith(new URL(baseURL!).origin) && outside.push(request.url()));
-  await page.goto('./');
+  await page.goto('./#/ask');
   test.skip((await page.locator('meta[name="reader-url"]').getAttribute('content')) !== '', '這個網站接了 AI');
   await page.locator('#example-0').click();
   await expect(page.locator('#reader')).toContainText('這個網站沒有接上 AI');

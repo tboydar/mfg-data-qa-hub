@@ -1,5 +1,6 @@
-// 月報表：一個月、九個指標、三個廠。和問數據用同一個 answer()，所以兩邊的數字一定相同。
+// 月報表：一個月、九個指標、三個廠，下面是同樣九個指標近 12 個月的走勢。和問數據用同一個 answer()，所以兩邊的數字一定相同。
 
+import { reportCharts } from '../charts/answer-charts.ts';
 import { href } from '../core/router.ts';
 import { store } from '../core/store.ts';
 import { ROLES } from '../domain/access.ts';
@@ -43,7 +44,8 @@ export const reportPage: Page = {
               <td class="num" data-plant="all"><strong>${metricValue(id, total.value)}</strong></td>${link}</tr>`;
           })}</tbody>
         </table>
-      </div>`;
+      </div>
+      ${reportCharts(grants, role, month)}`;
   },
   bind(root) {
     on(root, 'change', '#report-month', (select) => {
