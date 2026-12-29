@@ -4,7 +4,6 @@ import type { MetricAnswer, Status } from '../domain/engine.ts';
 import { METRICS } from '../domain/metrics.ts';
 import { html, type Safe } from '../ui/dom.ts';
 import { statusMark } from '../ui/format.ts';
-import { icon } from '../ui/icons.ts';
 import type { Tone } from './line.ts';
 
 export const chartPanel = (title: string, note: string | Safe, body: Safe | Safe[]): Safe =>
@@ -16,4 +15,4 @@ export const legend = (items: { tone: Tone; name: string }[]): Safe =>
 /** 看不到的指標不留白，也不畫一條假的線：寫清楚是哪一種狀態、為什麼。 */
 export const lockedChart = (item: { metric: MetricAnswer['metric']; status: Status; reason: string | null }): Safe =>
   html`<figure class="chart is-locked"><figcaption><strong>${METRICS[item.metric].name}</strong></figcaption>
-    <p class="locked">${icon('lock')}${statusMark(item.status)}<span>${item.reason}</span></p></figure>`;
+    <p class="locked">${statusMark(item.status)}<span>${item.reason}</span></p></figure>`;

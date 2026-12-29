@@ -27,7 +27,8 @@ export interface LineSpec {
   height?: number;
   /** 問的那一段期間，用底色標出來。 */
   period?: { from: string; to: string };
-  reference?: { value: number; text: string };
+  /** 拿來比的水準，畫一條虛線。它是什麼寫在圖例，不壓在線上。 */
+  reference?: number;
   /** 線的尾端直接寫名字或數字。 */
   ends?: 'value' | 'name' | 'none';
 }
@@ -37,7 +38,7 @@ const n = (value: number): string => value.toFixed(1);
 export function lineChart(spec: LineSpec): Safe {
   const { metric, months, series, width, reference, period, ends = 'value' } = spec;
   const height = spec.height ?? 220;
-  const axis = axisFor(metric, [...series.flatMap((s) => s.values), reference?.value ?? null]);
+  const axis = axisFor(metric, [...series.flatMap((s) => s.values), reference ?? null]);
   const box = { left: 52, right: width - (ends === 'none' ? 14 : 62), top: 16, bottom: height - 28 };
   const step = months.length > 1 ? (box.right - box.left) / (months.length - 1) : 0;
   const x = (i: number): number => (months.length > 1 ? box.left + i * step : (box.left + box.right) / 2);
@@ -60,7 +61,7 @@ export function lineChart(spec: LineSpec): Safe {
       ${axis.ticks.map((t) => html`<line class="gridline" x1="${box.left}" x2="${box.right}" y1="${n(y(t))}" y2="${n(y(t))}"/><text class="tick" x="${box.left - 8}" y="${n(y(t) + 4)}" text-anchor="end">${shortValue(metric, t)}</text>`)}
       ${start >= 0 && end >= 0 && months.length > 1 ? html`<rect class="period" x="${n(x(start) - pad)}" y="${box.top - 8}" width="${n(x(end) - x(start) + pad * 2)}" height="${box.bottom - box.top + 8}"/>` : ''}
       ${months.map((m, i) => ((last - i) % every === 0 ? html`<text class="tick" x="${n(x(i))}" y="${height - 8}" text-anchor="middle">${monthTick(m, i === last % every)}</text>` : ''))}
-      ${reference ? html`<line class="reference" x1="${box.left}" x2="${box.right}" y1="${n(y(reference.value))}" y2="${n(y(reference.value))}"/><text class="reference-text" x="${box.left + 6}" y="${n(y(reference.value) - 6)}">${reference.text}</text>` : ''}
+      ${reference === undefined ? '' : html`<line class="reference" x1="${box.left}" x2="${box.right}" y1="${n(y(reference))}" y2="${n(y(reference))}"/>`}
       ${area ? html`<path class="area tone-${area.tone}" d="${path(area.values)}L${n(x(last))} ${box.bottom}L${n(x(area.values.findIndex((v) => v !== null)))} ${box.bottom}Z"/>` : ''}
       ${drawn.map((s) => html`<path class="line tone-${s.tone}" d="${path(s.values)}"/>`)}
       ${lead.map((s) => {

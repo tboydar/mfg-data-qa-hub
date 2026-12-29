@@ -63,10 +63,12 @@ const GHOST_LAYERS = 3;
 
 const SKY = '#eaeff4';
 const STACK: Record<Light, string> = { ok: '#6f93b5', watch: '#f2a600', alert: '#d8393a', none: '#b9c2cb' };
+/** 沒亮的燈一律灰色，不然遠看會以為紅燈也亮著。 */
+const UNLIT = '#aeb8c2';
 const LAMPS = [
-  { light: 'ok', y: 2.42, on: '#12b32c', off: '#9fb8a4' },
-  { light: 'watch', y: 2.86, on: '#ffb000', off: '#cbbd98' },
-  { light: 'alert', y: 3.3, on: '#f0282a', off: '#c9a6a6' },
+  { light: 'ok', y: 2.42, on: '#12b32c' },
+  { light: 'watch', y: 2.86, on: '#ffb000' },
+  { light: 'alert', y: 3.3, on: '#f0282a' },
 ] as const;
 
 interface Bay {
@@ -197,8 +199,8 @@ export function createCampus({ onPick, onFail, still }: Options): Campus {
     const poleZ = YARD_Z + 1.75;
     block(group, [0.5, 0.1, 0.5], [poleX, 0.4, poleZ], paint('#46515d'));
     block(group, [0.12, 1.9, 0.12], [poleX, 1.3, poleZ], paint('#7a8693'));
-    const lamps = LAMPS.map(({ light, y, off }) => {
-      const lampPaint = new MeshStandardMaterial({ color: off, roughness: 0.4 });
+    const lamps = LAMPS.map(({ light, y }) => {
+      const lampPaint = new MeshStandardMaterial({ color: UNLIT, roughness: 0.4 });
       const lampMesh = new Mesh(lampShape, lampPaint);
       lampMesh.position.set(poleX, y, poleZ);
       lampMesh.castShadow = true;
@@ -419,8 +421,8 @@ export function createCampus({ onPick, onFail, still }: Options): Campus {
         bay.pad.color.set(line.id === picked ? '#9fc0e2' : '#dde3e9');
         for (const [i, l] of bay.lamps.entries()) {
           const lit = l.light === line.light;
-          const { on, off } = LAMPS[i];
-          l.paint.color.set(lit ? on : off);
+          const { on } = LAMPS[i];
+          l.paint.color.set(lit ? on : UNLIT);
           l.paint.emissive.set(lit ? on : '#000000');
           l.paint.emissiveIntensity = lit ? 0.75 : 0;
           l.halo.visible = lit;

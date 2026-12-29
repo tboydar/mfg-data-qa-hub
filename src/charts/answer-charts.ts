@@ -11,11 +11,12 @@ import { metricValue } from '../ui/format.ts';
 import { barChart } from './bars.ts';
 import { lineChart, type Series, type Tone } from './line.ts';
 import { chartPanel, legend, lockedChart } from './panels.ts';
-import { chartWidth, isPhone } from './scale.ts';
+import { chartWidth, contentWidth, isPhone } from './scale.ts';
 
 /** 三座廠的顏色固定。少看得到一座廠，其他廠也不換顏色。 */
 export const PLANT_TONES: Record<PlantId, Tone> = { P1: 'p1', P2: 'p2', P3: 'p3' };
 const SHOWN_MONTHS = 12;
+const BESIDE_FROM = 860;
 
 /** 幾張圖排成幾欄。手機一律一欄。 */
 const columnsFor = (count: number): number => (isPhone() ? 1 : Math.min(count, count === 4 ? 2 : 3));
@@ -76,10 +77,14 @@ function trendChart(item: MetricAnswer, result: Answer, grants: Grants, width: n
   );
 }
 
+/** 只問一個指標又有拆開時，表格欄數少，圖放在表格旁邊，不用上下對照。 */
+export const isBeside = (result: Answer): boolean =>
+  result.metrics.length === 1 && Boolean(result.metrics[0].groups?.length) && contentWidth() >= BESIDE_FROM;
+
 export function answerCharts(result: Answer, grants: Grants): Safe {
   const { metrics } = result;
   const columns = columnsFor(metrics.length);
-  const width = chartWidth(columns);
+  const width = chartWidth(isBeside(result) ? 2 : columns);
   return html`<section id="charts" class="charts" aria-labelledby="charts-title">
     <h3 id="charts-title">圖表</h3>
     <div class="chart-grid columns-${columns}">${metrics.map((item) => {

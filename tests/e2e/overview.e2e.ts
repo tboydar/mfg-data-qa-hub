@@ -55,7 +55,10 @@ test.describe('3D 廠區', () => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `screenshots/${info.project.name}-overview-finance.png`, fullPage: true });
 
-    // 來回換頁很多次，瀏覽器不能抱怨 WebGL 開太多
+    // 瀏覽器最多留 16 個 WebGL 畫布。來回換頁超過這個次數，不能抱怨開太多。
+    // 測試機沒有顯示卡，每次重建場景要一秒多，所以時間放寬、視窗縮小
+    test.slow();
+    await page.setViewportSize({ width: 1100, height: 700 });
     const warnings: string[] = [];
     page.on('console', (message) => /WebGL/i.test(message.text()) && /context/i.test(message.text()) && warnings.push(message.text()));
     for (let i = 0; i < 18; i++) {

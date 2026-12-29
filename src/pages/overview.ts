@@ -63,13 +63,13 @@ function card(id: MetricId): Safe {
   const item = look(grants, role, id, month, month);
   const { name } = METRICS[id];
   if (item.status !== 'ok')
-    return html`<li class="kpi is-locked" data-metric="${id}"><span class="kpi-name">${name}</span><span class="kpi-value">${icon('lock')}</span>${statusMark(item.status)}<small>${item.blockedBy.length ? `缺「${item.blockedBy.join('、')}」` : item.reason}</small></li>`;
+    return html`<li class="kpi is-locked" data-metric="${id}"><span class="kpi-name">${name}</span><span class="kpi-value" aria-hidden="true">${item.status === 'masked' ? '＊＊＊' : '—'}</span>${statusMark(item.status)}<small>${item.blockedBy.length ? `缺「${item.blockedBy.join('、')}」` : item.reason}</small></li>`;
   const trend = monthTrend(grants, role, id, month);
   const [number, unit] = metricValue(id, item.value).split(' ');
   return html`<li class="kpi" data-metric="${id}">
     <a class="kpi-name" href="${href('/ask', { q: `${monthName(month).replaceAll(' ', '')}的${name}` })}">${name}</a>
     <strong class="kpi-value">${number}${unit ? html` <small>${unit}</small>` : ''}</strong>
-    <span class="kpi-foot">${deltaMark(item)} <small>和上月比</small></span>
+    <span class="kpi-foot">${deltaMark(item)} <span class="sr-only">和上個月比</span></span>
     ${sparkline(trend.points.map((p) => p.value))}
   </li>`;
 }
@@ -120,14 +120,14 @@ function lineTrend(now: FactoryView, line: LineView): Safe {
   const rest = metric === 'otd' ? [] : others;
   return chartPanel(
     `${METRICS[metric].name}，近 ${months.length} 個月`,
-    html`<i class="key tone-focus" aria-hidden="true"></i>${line.product}${rest.length ? html`　<i class="key tone-rest" aria-hidden="true"></i>其他看得到的產線` : ''}`,
+    html`<i class="key tone-focus" aria-hidden="true"></i>${line.product}　<i class="key is-dashed" aria-hidden="true"></i>前 6 個月 ${metricValue(metric, line.base)}${rest.length ? html`　<i class="key tone-rest" aria-hidden="true"></i>其他產線` : ''}`,
     lineChart({
       id: 'line-trend',
       label: `${line.product}的${METRICS[metric].name}走勢，${periodName(months[0], month)}。最後一個月 ${metricValue(metric, line.now)}，前 6 個月 ${metricValue(metric, line.base)}。`,
       metric,
       months,
       width: isWide() ? Math.round(contentWidth() * 0.6) - 24 : chartWidth(1, 48),
-      height: 280,
+      height: isWide() ? 360 : 260,
       series: [
         ...rest.map((l) => ({
           name: l.product,
@@ -136,7 +136,7 @@ function lineTrend(now: FactoryView, line: LineView): Safe {
         })),
         { name: line.product, tone: 'focus', values: trend.points.map((p) => p.value) },
       ],
-      reference: line.base === null ? undefined : { value: line.base, text: `前 6 個月 ${metricValue(metric, line.base)}` },
+      reference: line.base ?? undefined,
     }),
   );
 }
@@ -150,7 +150,7 @@ function linesTable(now: FactoryView): Safe {
   return html`
     <section aria-labelledby="lines-title">
       <h2 id="lines-title">各產線的數字</h2>
-      <p class="muted">和廠區圖是同一份資料。${ruleText(now)}。前 6 個月是 ${periodName(now.base.from, now.base.to)}合起來算。</p>
+      <p class="muted">和廠區圖是同一份資料。${status === 'ok' ? html`${ruleText(now)}。前 6 個月是 ${periodName(now.base.from, now.base.to)}合起來算。` : html`燈號要看${METRICS[metric].name}，${now.watch.reason}。`}</p>
       <table class="grid stack" id="lines">
         <caption class="sr-only">${monthName(month)}各產線</caption>
         <thead><tr><th scope="col">產品</th><th scope="col">產線</th><th scope="col" class="num">${METRICS[now.size.metric].name}</th><th scope="col" class="num">${METRICS[metric].name}</th><th scope="col" class="num">前 6 個月</th><th scope="col">差距</th><th scope="col">燈號</th></tr></thead>
@@ -167,11 +167,14 @@ function linesTable(now: FactoryView): Safe {
 
 function legendLine(now: FactoryView): Safe {
   const layer =
-    mode() === '3d' && now.size.status === 'ok' ? `每一層箱子是 ${now.layer.toLocaleString('en-US')} 件，疊越高做越多` : '長條越長，數量越多';
+    mode() === '3d' && now.size.status === 'ok' ? `每一層箱子是 ${now.layer.toLocaleString('en-US')} 件，疊越高，數量越多` : '長條越長，數量越多';
   return html`<ul class="scene-key">
     <li>${now.size.status === 'ok' ? `${METRICS[now.size.metric].name}：${layer}` : `${METRICS[now.size.metric].name}遮蔽，圖上大小都一樣`}</li>
-    <li>${lamp('red')}異常</li><li>${lamp('amber')}留意</li><li>${lamp('green')}正常</li>
-    <li class="muted">${ruleText(now)}</li>
+    ${
+      now.watch.status === 'ok'
+        ? html`<li>${lamp('red')}異常</li><li>${lamp('amber')}留意</li><li>${lamp('green')}正常</li><li class="muted">${ruleText(now)}</li>`
+        : html`<li>${lamp('off')}燈號不亮：${now.watch.reason}</li>`
+    }
   </ul>`;
 }
 
@@ -190,13 +193,13 @@ function modeSwitch(): Safe {
   return html`<div class="mode" role="group" aria-label="廠區圖的畫法">
     <button type="button" id="mode-3d" data-mode="3d" aria-pressed="${String(now === '3d')}">3D</button>
     <button type="button" id="mode-plan" data-mode="plan" aria-pressed="${String(now === 'plan')}">平面</button>
-    ${now === '3d' ? html`<button type="button" id="turn-left" data-turn="-1" aria-label="廠區往左轉">${icon('left')}</button><button type="button" id="turn-right" data-turn="1" aria-label="廠區往右轉">${icon('right')}</button>` : ''}
   </div>`;
 }
 
 const stage = (now: FactoryView): Safe =>
   mode() === '3d'
-    ? html`<div class="scene" id="scene">${isSceneReady() ? '' : html`<p class="scene-wait" role="status">正在載入 3D 廠區圖</p>`}</div>`
+    ? html`<div class="scene" id="scene">${isSceneReady() ? '' : html`<p class="scene-wait" role="status">正在載入 3D 廠區圖</p>`}</div>
+      <div class="turn" role="group" aria-label="轉動廠區"><button type="button" id="turn-left" data-turn="-1" aria-label="廠區往左轉">${icon('left')}</button><button type="button" id="turn-right" data-turn="1" aria-label="廠區往右轉">${icon('right')}</button></div>`
     : html`<div id="scene-plan">${plan(now, current(now)?.id ?? null)}</div>`;
 
 const headText = (now: FactoryView): string => headline(now);
@@ -285,6 +288,7 @@ export const overviewPage: Page = {
       <h1 tabindex="-1">工廠總覽</h1>
       <p class="headline" id="overview-head" aria-live="polite">${headText(now)}</p>
       <ul class="cards" id="cards" aria-label="${ROLES[store.state.role].name}先看的數字">${cards()}</ul>
+      <p class="muted cards-note">增減是和上個月比，小圖是近 12 個月的走勢。</p>
       <section class="panel scene-panel" aria-labelledby="scene-title">
         <h2 id="scene-title" class="sr-only">廠區圖</h2>
         <div class="scene-bar">
