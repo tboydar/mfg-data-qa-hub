@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { MODEL, type ReaderReply } from '../../src/shared/reader-api.ts';
 import { METRIC_IDS } from '../../src/shared/vocab.ts';
-import { type Env, errorCode, handle } from '../../worker/src/index.ts';
+import { type Env, errorCode, handle } from '../../worker/src/handle.ts';
 import { buildRequest, parseReply } from '../../worker/src/prompt.ts';
 
 const SITE = 'https://site.example';
@@ -14,10 +14,13 @@ interface Fake {
   env: Env;
   calls: unknown[];
   keys: string[];
+  /** 每次去扣當天次數時帶的上限 */
+  taken: number[];
 }
-function fake(options: { reply?: unknown; error?: Error; client?: boolean; everyone?: boolean } = {}): Fake {
+function fake(options: { reply?: unknown; error?: Error; client?: boolean; everyone?: boolean; daily?: () => Promise<boolean> } = {}): Fake {
   const calls: unknown[] = [];
   const keys: string[] = [];
+  const taken: number[] = [];
   const limiter = (success: boolean) => ({
     limit: async ({ key }: { key: string }) => {
       keys.push(key);
@@ -27,7 +30,13 @@ function fake(options: { reply?: unknown; error?: Error; client?: boolean; every
   return {
     calls,
     keys,
+    taken,
     env: {
+      DAILY_READS: '100',
+      takeOne: async (limit) => {
+        taken.push(limit);
+        return options.daily ? options.daily() : true;
+      },
       ALLOWED_ORIGINS: `https://other.example, ${SITE}`,
       PER_CLIENT: limiter(options.client ?? true),
       EVERYONE: limiter(options.everyone ?? true),
@@ -66,7 +75,7 @@ afterEach(() => errors.mockRestore());
 
 describe('讀得懂的問題', () => {
   test('回傳檢查過的查詢和模型名稱', async () => {
-    const { env, calls } = fake();
+    const { env, calls, taken } = fake();
     const response = await handle(request({ question: '  二廠上個月的良率 ' }), env);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
     expect(await read(response)).toEqual([
@@ -74,6 +83,7 @@ describe('讀得懂的問題', () => {
       { ok: true, model: MODEL, query: { metrics: ['yield'], from: '2026-11', to: '2026-11', plants: ['P2'], groupBy: null } },
     ]);
     expect((calls[0] as { messages: { content: string }[] }).messages[1].content).toBe('二廠上個月的良率');
+    expect(taken).toEqual([100]);
   });
 
   test('模型多塞的數字和說明不會傳回前端', async () => {
@@ -116,23 +126,37 @@ describe('擋下來的要求都不會呼叫模型', () => {
   ];
   for (const [name, input, status, error] of cases) {
     test(name, async () => {
-      const { env, calls } = fake();
+      const { env, calls, taken } = fake();
       expect(await read(await handle(input, env))).toEqual([status, { ok: false, error } as ReaderReply]);
       expect(calls).toHaveLength(0);
+      expect(taken).toHaveLength(0);
     });
   }
 
   test('單一使用者超過上限時，不會再去扣所有人的次數', async () => {
-    const { env, calls, keys } = fake({ client: false });
+    const { env, calls, keys, taken } = fake({ client: false });
     expect(await read(await handle(request({ question: '良率' }), env))).toEqual([429, { ok: false, error: 'rate_limited' }]);
     expect(keys).toEqual(['192.0.2.1']);
     expect(calls).toHaveLength(0);
+    expect(taken).toHaveLength(0);
   });
 
   test('所有人合計超過上限', async () => {
     const { env, calls, keys } = fake({ everyone: false });
     expect((await read(await handle(request({ question: '良率' }), env)))[0]).toBe(429);
     expect(keys).toEqual(['192.0.2.1', 'all']);
+    expect(calls).toHaveLength(0);
+  });
+
+  test('當天的次數用完', async () => {
+    const { env, calls } = fake({ daily: async () => false });
+    expect(await read(await handle(request({ question: '良率' }), env))).toEqual([429, { ok: false, error: 'quota' }]);
+    expect(calls).toHaveLength(0);
+  });
+
+  test('計數壞掉時寧可不問，也不要沒有上限', async () => {
+    const { env, calls } = fake({ daily: () => Promise.reject(new Error('storage')) });
+    expect(await read(await handle(request({ question: '良率' }), env))).toEqual([502, { ok: false, error: 'model_error' }]);
     expect(calls).toHaveLength(0);
   });
 });

@@ -25,7 +25,7 @@ export const FALLBACK_TEXT: Record<Fallback, string> = {
   chosen: '你選了規則模擬',
   network: '連不到 AI 服務，改用規則模擬',
   timeout: 'AI 太久沒有回應，改用規則模擬',
-  quota: '今天的 AI 額度用完了，改用規則模擬',
+  quota: '今天的 AI 額度用完了（台灣時間早上 8 點重新計算），改用規則模擬',
   rate_limited: '短時間內問太多次，AI 暫停回應，改用規則模擬',
   bad_output: 'AI 的回覆沒有通過檢查，改用規則模擬',
   model_error: 'AI 服務出錯，改用規則模擬',

@@ -31,6 +31,11 @@ jobs:
         run: bun run test
       - name: 密鑰、信箱、用語
         run: bun run check:private
+      # 只打包，不部署，也不需要登入 Cloudflare
+      - name: 讀題 Worker 打包
+        run: bun run worker:dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
       # READER_URL 是讀題 Worker 的公開網址，在 repo 的 Settings → Secrets and variables → Actions → Variables 設定。沒設就用規則模擬
       - name: 建置網站
         run: bun run build

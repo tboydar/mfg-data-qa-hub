@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "mfg-data-qa-reader",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
@@ -9,11 +9,18 @@
   "ai": { "binding": "AI" },
   "vars": {
     // 只有這些網站的頁面可以呼叫。網站搬家或改用自訂網域時要一起改。
-    "ALLOWED_ORIGINS": "https://tboydar.github.io"
+    "ALLOWED_ORIGINS": "https://tboydar.github.io",
+    // 全站一天最多問幾題，設成 0 就停用。算法見 docs/adr/0005
+    "DAILY_READS": "100"
   },
-  // 需要 wrangler 4.36 以上。上限是概略值，而且每個 Cloudflare 據點各自計算。
+  // 上限是概略值，而且每個 Cloudflare 據點各自計算。
+  // namespace_id 在同一個帳號裡不能重複，重複的話兩支程式會共用次數。
   "ratelimits": [
-    { "name": "PER_CLIENT", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } },
-    { "name": "EVERYONE", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
-  ]
+    { "name": "PER_CLIENT", "namespace_id": "26122901", "simple": { "limit": 6, "period": 60 } },
+    { "name": "EVERYONE", "namespace_id": "26122902", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "durable_objects": { "bindings": [{ "name": "DAILY_COUNT", "class_name": "DailyCount" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyCount"] }],
+  // 只留程式自己寫的錯誤代號；不記每次請求的內容，裡面會有來源 IP
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }
