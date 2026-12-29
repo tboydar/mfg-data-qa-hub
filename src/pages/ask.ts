@@ -93,7 +93,7 @@ function answerTable(result: Answer): Safe {
   return html`
     <table class="grid stack" id="answer">
       <caption class="sr-only">查詢結果</caption>
-      <thead><tr><th scope="col">指標</th><th scope="col" class="num">數字</th><th scope="col">${before ? `和 ${periodName(before.from, before.to)} 比` : '和前一期比'}</th><th scope="col">資料來源</th><th scope="col">狀態</th><th scope="col"><span class="sr-only">依據</span></th></tr></thead>
+      <thead><tr><th scope="col">指標</th><th scope="col" class="num">數字</th><th scope="col">${before ? `和 ${periodName(before.from, before.to)}比` : '和前一期比'}</th><th scope="col">資料來源</th><th scope="col">狀態</th><th scope="col"><span class="sr-only">依據</span></th></tr></thead>
       <tbody>${result.metrics.map((item, i) => {
         const metric = METRICS[item.metric];
         const isOpen = i === selected;
@@ -193,13 +193,12 @@ function comparison(result: Answer): Safe {
   return html`
     <section class="demo-only" aria-labelledby="compare-title">
       <h3 id="compare-title">同一題，三種身分各看到什麼</h3>
-      <p>這張對照表只在 Demo 出現，不會記進查詢紀錄。正式系統裡每個人只看得到自己那一欄。</p>
-      <div class="scroll" tabindex="0" role="region" aria-label="三種身分的對照，可以左右捲動">
-        <table class="grid" id="compare">
-          <thead><tr><th scope="col">指標</th>${roles.map((role) => html`<th scope="col" class="${role === result.role ? 'is-current' : ''}">${roleName(role)}<small>${ROLES[role].scopeText}</small></th>`)}</tr></thead>
-          <tbody>${result.query.metrics.map((id, i) => html`<tr><th scope="row">${METRIC_WORDS[id].name}</th>${answers.map((a) => html`<td>${metricCell(a.metrics[i])}</td>`)}</tr>`)}</tbody>
-        </table>
-      </div>
+      <p>這張對照表只在 Demo 出現，不會記進查詢紀錄。正式系統裡每個人只看得到自己那一份。</p>
+      <table class="grid stack" id="compare">
+        <caption class="sr-only">三種身分的對照</caption>
+        <thead><tr><th scope="col">指標</th>${roles.map((role) => html`<th scope="col" class="${role === result.role ? 'is-current' : ''}">${roleName(role)}<small>${ROLES[role].scopeText}</small></th>`)}</tr></thead>
+        <tbody>${result.query.metrics.map((id, i) => html`<tr><th scope="row">${METRIC_WORDS[id].name}</th>${answers.map((a) => html`<td data-label="${roleName(a.role)}">${metricCell(a.metrics[i])}</td>`)}</tr>`)}</tbody>
+      </table>
     </section>`;
 }
 
