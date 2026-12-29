@@ -34,7 +34,7 @@ export const reportPage: Page = {
           <tbody>${METRIC_IDS.map((id) => {
             const total = metricAt(grants, role, id, month, month);
             const { name } = METRICS[id];
-            const link = html`<td><a href="${href('/ask', { q: `${monthName(month).replaceAll(' ', '')}各廠的${name}` })}" aria-label="到問數據查${name}">問這題</a></td>`;
+            const link = html`<td><a href="${href('/ask', { q: `${monthName(month).replaceAll(' ', '')}各廠的${name}` })}" aria-label="問這題：${name}">問這題</a></td>`;
             // 整個指標都不能看的時候，一列只寫一次原因，不要重複四格
             if (total.status !== 'ok')
               return html`<tr data-metric="${id}"><th scope="row">${name}</th><td colspan="4">${statusMark(total.status)} <span class="muted">${total.reason}</span></td>${link}</tr>`;
