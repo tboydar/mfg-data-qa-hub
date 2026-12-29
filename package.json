@@ -13,11 +13,13 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "bun test tests/unit",
-    "test:e2e": "playwright test",
+    "build:e2e": "READER_URL= vite build --outDir dist-e2e/plain && READER_URL=https://reader.example vite build --outDir dist-e2e/ai",
+    "test:e2e": "bun run build:e2e && playwright test",
     "check": "bun run typecheck && bun run lint && bun run test && bun run check:private",
     "check:private": "bun scripts/check-private.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
     "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "^1.66.1",
