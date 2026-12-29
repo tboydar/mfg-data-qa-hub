@@ -61,6 +61,7 @@ function takeWords<T extends string>(text: string, table: Record<T, { words: rea
 }
 
 const NUM = '(十[一二]?|[一二三四五六七八九]|1[0-2]|[1-9])';
+const ISO = /(20\d{2})[-/](0[1-9]|1[0-2])(?!\d)/g;
 const YEAR_NOW = Number(LAST_MONTH.slice(0, 4));
 const THIS_MONTH = TODAY.slice(0, 7);
 
@@ -70,14 +71,30 @@ function nearest(month: number): string {
   return key > LAST_MONTH ? shiftMonth(key, -12) : key;
 }
 
+/** 把有寫年份的月份換成 YYYY-MM，跨年的區間才不會讀錯：「去年10月到今年2月」變成「2025-10到2026-02」。 */
+function datedMonths(text: string): string {
+  const key = (year: number, month: string): string => `${year}-${String(digit(month)).padStart(2, '0')}`;
+  return text
+    .replace(new RegExp(`(20\\d{2})年${NUM}月`, 'g'), (_, year: string, month: string) => key(Number(year), month))
+    .replace(new RegExp(`(去年|今年)的?${NUM}月`, 'g'), (_, word: string, month: string) => key(word === '去年' ? YEAR_NOW - 1 : YEAR_NOW, month));
+}
+
 /** 讀期間。回傳 null 代表問題裡沒寫；超出資料範圍由呼叫端判斷。 */
 export function readPeriod(text: string): { from: string; to: string } | null {
   const yearText = text.match(/(20\d{2})年?/)?.[1];
   const year = yearText ? Number(yearText) : text.includes('去年') ? YEAR_NOW - 1 : text.includes('今年') ? YEAR_NOW : null;
   const at = (month: number): string => (year ? `${year}-${String(month).padStart(2, '0')}` : nearest(month));
 
-  const iso = [...text.matchAll(/(20\d{2})[-/](0[1-9]|1[0-2])(?!\d)/g)].map((m) => `${m[1]}-${m[2]}`);
-  if (iso.length) return { from: iso[0], to: iso.at(-1)! };
+  const dated = datedMonths(text);
+  const iso = [...dated.matchAll(ISO)].map((m) => `${m[1]}-${m[2]}`).sort();
+  if (iso.length > 1) return { from: iso[0], to: iso.at(-1)! };
+  if (iso.length === 1) {
+    // 「2025年3月到5月」：後面的月份沒寫年份，就是同一年；比前面小就是隔年
+    const until = dated.match(new RegExp(`\\d{4}[-/]\\d{2}(?:到|至|~|-|–)${NUM}月`));
+    if (!until) return { from: iso[0], to: iso[0] };
+    const to = `${iso[0].slice(0, 4)}-${String(digit(until[1])).padStart(2, '0')}`;
+    return { from: iso[0], to: to < iso[0] ? shiftMonth(to, 12) : to };
+  }
 
   const range = text.match(new RegExp(`${NUM}月?(?:到|至|~|-|–)${NUM}月`));
   if (range) {
@@ -152,8 +169,9 @@ export function readingNotes(question: string, by: 'rules' | 'ai'): string[] {
   const notes: string[] = [];
   // 模型可能讀懂規則讀不懂的期間寫法，所以這一句只在規則讀題時寫
   if (by === 'rules' && !readPeriod(text)) notes.push(`問題沒有寫期間，用上個月（${monthName(LAST_MONTH)}）。`);
-  const months = new Set([...text.matchAll(new RegExp(`${NUM}月(?!份?報)`, 'g'))].map((m) => digit(m[1])));
-  if (by === 'rules' && months.size > 1 && !/到|至|~|-|–/.test(text)) notes.push('讀到不只一個月份，用最早到最晚的整段期間。');
+  const dated = datedMonths(text);
+  const months = new Set([...dated.matchAll(ISO), ...dated.matchAll(new RegExp(`${NUM}月(?!份?報)`, 'g'))].map((m) => m[0]));
+  if (by === 'rules' && months.size > 1 && !/到|至|~|–|月-/.test(text)) notes.push('讀到不只一個月份，用最早到最晚的整段期間。');
   if (/今天|昨天|本週|這週|上週|今日|昨日/.test(text)) notes.push('資料以整個月為單位，不能只看某一天或某一週。');
   const region = ['歐洲', '北美', '亞洲'].find((word) => text.includes(word));
   if (region) notes.push(`讀到「${region}」，但問題只能用期間和廠別篩選，這個條件沒有套用。想看地區差異可以問「各地區」。`);
