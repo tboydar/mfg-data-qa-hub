@@ -1,0 +1,28 @@
+{
+  "name": "mfg-data-qa-hub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "製造業問數據助理：同一個問題，依身分權限回答，每個數字查得到來源。作品集 Demo，資料全部虛構。",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "bun run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc -p worker/tsconfig.json && tsc -p tests/tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun test tests/unit",
+    "test:e2e": "playwright test",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run check:private",
+    "check:private": "bun scripts/check-private.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@playwright/test": "^1.66.1",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
