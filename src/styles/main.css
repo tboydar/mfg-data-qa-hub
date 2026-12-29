@@ -365,7 +365,7 @@ nav a[aria-current] {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 10px 14px 12px;
+  padding: 10px 12px 12px;
   background: var(--surface);
 }
 .kpi-name {
@@ -824,8 +824,12 @@ a.kpi-name {
 .beside .charts {
   margin-top: 0;
 }
+/* 標題和表格的標題一樣高，下面的表頭和圖框才會對齊 */
 .beside #charts-title {
-  margin-top: 0;
+  margin: 0;
+  padding: 16px 0 8px;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 .hint {
   margin: 12px 0 0;
@@ -938,6 +942,14 @@ a.kpi-name {
   border-radius: 2px;
   background: var(--tone);
   vertical-align: middle;
+}
+.key-item {
+  display: inline-block;
+  margin-left: 14px;
+  white-space: nowrap;
+}
+.key-item:first-child {
+  margin-left: 0;
 }
 .key.is-dashed {
   height: 0;
