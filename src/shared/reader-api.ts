@@ -4,6 +4,9 @@ import type { StructuredQuery } from './query.ts';
 
 export const READER_PATH = '/read';
 
+/** Worker 用的模型。關於頁寫的名稱也是這一個，換模型只要改這裡。 */
+export const MODEL = '@cf/zai-org/glm-4.7-flash';
+
 /** Worker 會回的錯誤代號。前端照代號決定要在畫面上寫什麼。 */
 export type ReaderError = 'origin' | 'method' | 'too_long' | 'bad_request' | 'rate_limited' | 'quota' | 'timeout' | 'bad_output' | 'model_error';
 

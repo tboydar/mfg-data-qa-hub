@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "mfg-data-qa-reader",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // 帳號編號不寫在這裡。登入後 wrangler 會問要部署到哪個帳號，或用 CLOUDFLARE_ACCOUNT_ID 指定。
+  "ai": { "binding": "AI" },
+  "vars": {
+    // 只有這些網站的頁面可以呼叫。網站搬家或改用自訂網域時要一起改。
+    "ALLOWED_ORIGINS": "https://tboydar.github.io"
+  },
+  // 需要 wrangler 4.36 以上。上限是概略值，而且每個 Cloudflare 據點各自計算。
+  "ratelimits": [
+    { "name": "PER_CLIENT", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } },
+    { "name": "EVERYONE", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ]
+}
