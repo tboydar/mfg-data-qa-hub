@@ -28,7 +28,8 @@ export interface Env {
 }
 
 const MAX_BODY_BYTES = 2048;
-const AI_TIMEOUT_MS = 10_000;
+/** 模型一陣子沒人用會先啟動，實測第一次等過 26.7 秒，之後約 1 到 2 秒。 */
+export const AI_TIMEOUT_MS = 40_000;
 
 const STATUS: Record<ReaderError, number> = {
   origin: 403,

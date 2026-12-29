@@ -17,7 +17,7 @@ export const aboutPage: Page = {
       <p class="lead">個人作品集。工廠、客戶、產品和所有數字都是虛構的，不是任何公司的系統，也不是替客戶做的案子。</p>
 
       <h2>它在示範什麼</h2>
-      <table class="grid stack">
+      <table class="grid stack" id="questions">
         <caption class="sr-only">四個問題和對應的頁面</caption>
         <thead><tr><th scope="col">讓公司的人用一句話問數字之前，要先答得出來</th><th scope="col">這個 Demo 的做法</th><th scope="col">在哪裡看</th></tr></thead>
         <tbody>

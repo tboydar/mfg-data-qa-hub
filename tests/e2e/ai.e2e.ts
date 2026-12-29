@@ -51,6 +51,23 @@ for (const [name, status, body, text] of [
   });
 }
 
+test('等模型啟動時，畫面說明為什麼要等', async ({ page }) => {
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(WORKER, async (route) => {
+    await held;
+    await route.abort();
+  });
+  await page.goto('./#/ask');
+  await page.locator('#question').fill('二廠上個月的良率');
+  await page.locator('#ask-submit').click();
+  await expect(page.locator('#pending')).toContainText('模型要先啟動');
+  release();
+  await expect(page.locator('#pending')).toHaveCount(0);
+});
+
 test('連不到 Worker：改用規則', async ({ page }) => {
   await page.route(WORKER, (route) => route.abort());
   await page.goto('./#/ask');

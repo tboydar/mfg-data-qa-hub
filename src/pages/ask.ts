@@ -205,7 +205,10 @@ function comparison(result: Answer): Safe {
 
 function result(): Safe {
   const { current, role, grants } = store.state;
-  if (pending) return html`<section aria-live="polite"><p id="pending">讀題中：${draft}</p></section>`;
+  if (pending) {
+    const slow = store.state.useAi && readerUrl() !== null;
+    return html`<section aria-live="polite" id="pending"><p>讀題中：${draft}</p>${slow ? html`<p class="muted">一陣子沒人問的話，模型要先啟動，第一題可能要等半分鐘。</p>` : ''}</section>`;
+  }
   if (!current) return html``;
   const { reading, question, logId } = current;
   if (!reading.query) {

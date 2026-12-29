@@ -1165,6 +1165,11 @@ dt {
 .grid tbody th {
   font-weight: 600;
 }
+/* 關於頁：短的項目名稱和頁面連結不拆成兩行 */
+#real-or-not tbody th,
+#questions a {
+  white-space: nowrap;
+}
 .grid tbody tr:hover > * {
   background: #f8fafc;
 }

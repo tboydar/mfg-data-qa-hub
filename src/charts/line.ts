@@ -92,5 +92,5 @@ export function sparkline(values: (number | null)[], width = 132, height = 34): 
   const d = values.reduce<string>((text, v, i) => (v === null ? text : `${text}${text ? 'L' : 'M'}${n(x(i))} ${n(y(v))}`), '');
   const end = values.length - 1;
   const tail = values[end];
-  return html`<svg class="spark" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${d}"/>${tail === null ? '' : html`<circle cx="${n(x(end))}" cy="${n(y(tail))}" r="3.5"/>`}</svg>`;
+  return html`<svg class="spark" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${d}"/>${tail === null ? '' : html`<circle cx="${n(x(end))}" cy="${n(y(tail))}" r="3.5"/>`}</svg>`;
 }
