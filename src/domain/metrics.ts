@@ -30,6 +30,8 @@ export interface Metric {
   formula: string;
   parts: (tables: Tables) => Part[];
   value: (parts: Part[]) => number | null;
+  /** 把數字代進公式的寫法。沒寫就是「第一項」或「第一項 ÷ 第二項」。 */
+  work?: (numbers: string[]) => string;
   /** 等同的 SQL 片段，表別名固定是 t（主表）和 c（成本表）。 */
   sql: { select: string; join?: string };
   owner: string;
@@ -227,6 +229,7 @@ const DEFINITIONS: Record<MetricId, Omit<Metric, 'id' | 'name'>> = {
       { label: '銷貨成本', unit: '元', value: costOfGoods(t) },
     ],
     value: ([amount, cost]) => ratio(amount.value - cost.value, amount.value),
+    work: ([amount, cost]) => `（${amount} − ${cost}）÷ ${amount}`,
     sql: { select: '(SUM(t.amount) - SUM(t.qty * c.unit_cost)) / SUM(t.amount)', join: COST_JOIN },
     owner: '財務',
     since: '2026-01',
