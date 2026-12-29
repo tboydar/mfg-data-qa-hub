@@ -393,7 +393,9 @@ dt {
 .grid .is-selected > * {
   background: var(--main-soft);
 }
+/* 絕對定位的 .sr-only 要跟著這個框走，不然會把整頁撐寬 */
 .scroll {
+  position: relative;
   overflow-x: auto;
 }
 .act {
