@@ -14,9 +14,9 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: |
-          bunx playwright install --with-deps chromium
-          sudo apt-get install -y fonts-noto-cjk
-      - run: bun run test:e2e
+          (timeout 60 sudo apt-get install -y --no-install-recommends fonts-noto-cjk) || (sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk)
+          fc-list | grep -ci cjk
+      - run: CI= bun run test:e2e
         continue-on-error: true
       - run: |
           git config user.name Claude
