@@ -105,12 +105,14 @@ function linePanel(now: FactoryView): Safe {
             : html`<p>${statusMark(now.watch.status)} <span class="muted">${now.watch.reason}</span></p>`
         }
       </div>
-      ${now.watch.status === 'ok' ? lineTrend(now, line) : ''}
+      ${now.watch.status === 'ok' ? lineTrend(now, line, Math.max(300, 160 + ids.length * 38)) : ''}
     </section>`;
 }
 
+const key = (look: string, text: string): Safe => html`<span class="key-item"><i class="key ${look}" aria-hidden="true"></i>${text}</span> `;
+
 /** 這條線標色，其他條畫成灰的：問題是「它和平常、和別條線差多少」。 */
-function lineTrend(now: FactoryView, line: LineView): Safe {
+function lineTrend(now: FactoryView, line: LineView, height: number): Safe {
   const { grants, role } = store.state;
   const { metric } = now.watch;
   const others = allLines(now).filter((l) => l.id !== line.id);
@@ -120,14 +122,14 @@ function lineTrend(now: FactoryView, line: LineView): Safe {
   const rest = metric === 'otd' ? [] : others;
   return chartPanel(
     `${METRICS[metric].name}，近 ${months.length} 個月`,
-    html`<i class="key tone-focus" aria-hidden="true"></i>${line.product}　<i class="key is-dashed" aria-hidden="true"></i>前 6 個月 ${metricValue(metric, line.base)}${rest.length ? html`　<i class="key tone-rest" aria-hidden="true"></i>其他產線` : ''}`,
+    html`${key('tone-focus', line.product)}${line.base === null ? '' : key('is-dashed', `前 6 個月 ${metricValue(metric, line.base)}`)}${rest.length ? key('tone-rest', '其他產線') : ''}`,
     lineChart({
       id: 'line-trend',
       label: `${line.product}的${METRICS[metric].name}走勢，${periodName(months[0], month)}。最後一個月 ${metricValue(metric, line.now)}，前 6 個月 ${metricValue(metric, line.base)}。`,
       metric,
       months,
       width: isWide() ? Math.round(contentWidth() * 0.6) - 24 : chartWidth(1, 48),
-      height: isWide() ? 360 : 260,
+      height: isWide() ? height : 260,
       series: [
         ...rest.map((l) => ({
           name: l.product,
@@ -288,7 +290,7 @@ export const overviewPage: Page = {
       <h1 tabindex="-1">工廠總覽</h1>
       <p class="headline" id="overview-head" aria-live="polite">${headText(now)}</p>
       <ul class="cards" id="cards" aria-label="${ROLES[store.state.role].name}先看的數字">${cards()}</ul>
-      <p class="muted cards-note">增減是和上個月比，小圖是近 12 個月的走勢。</p>
+      ${METRIC_IDS.some((id) => look(store.state.grants, store.state.role, id, month, month).status === 'ok') ? html`<p class="muted cards-note">增減是和上個月比，小圖是近 12 個月的走勢。</p>` : ''}
       <section class="panel scene-panel" aria-labelledby="scene-title">
         <h2 id="scene-title" class="sr-only">廠區圖</h2>
         <div class="scene-bar">

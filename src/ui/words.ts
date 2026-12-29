@@ -49,10 +49,9 @@ export function headline(view: FactoryView): string {
     `${line.product}（${lineName(line)}）的${name} ${metricValue(view.watch.metric, line.now)}，比前 6 個月${gapText(line.gap)}`;
   const alerts = lines.filter((l) => l.light === 'alert');
   const watches = lines.filter((l) => l.light === 'watch');
-  if (alerts.length) {
-    const more = alerts.length + watches.length - 1;
-    return `${when}：${say(alerts[0])}${more ? `，另外還有 ${more} 條產線要看` : ''}。`;
-  }
-  if (watches.length) return `${when}：沒有紅燈，${say(watches[0])}。`;
+  const more = alerts.length + watches.length - 1;
+  const rest = more > 0 ? `，另外還有 ${more} 條產線要看` : '';
+  if (alerts.length) return `${when}：${say(alerts[0])}${rest}。`;
+  if (watches.length) return `${when}：沒有紅燈。${say(watches[0])}${rest}。`;
   return `${when}：看得到的 ${lines.filter((l) => l.light === 'ok').length} 條產線，${name}都在正常範圍。`;
 }

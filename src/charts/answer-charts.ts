@@ -92,7 +92,7 @@ export function answerCharts(result: Answer, grants: Grants): Safe {
       if (item.status !== 'ok') return lockedChart(item);
       return item.groups?.length ? groupChart(item, result, width) : trendChart(item, result, grants, width);
     })}</div>
-    <p class="muted hint">滑鼠移到圖上，或點選圖後按左右鍵，可以看每一點的數字。</p>
+    <p class="muted hint">${isPhone() ? '點圖上任何一點，可以看那一點的數字。' : '滑鼠移到圖上，或點選圖後按左右鍵，可以看每一點的數字。'}</p>
   </section>`;
 }
 
