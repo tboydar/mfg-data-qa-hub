@@ -28,8 +28,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // 本機用已經安裝的 Chrome；CI 用 playwright install 裝的 Chromium
     channel: ci ? undefined : 'chrome',
-    // CI 的機器沒有顯示卡，3D 用軟體畫
-    launchOptions: ci ? { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] } : {},
+    // CI 的機器沒有顯示卡，讓 3D 可以改用軟體畫
+    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
