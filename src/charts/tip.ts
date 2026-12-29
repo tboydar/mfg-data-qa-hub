@@ -41,6 +41,7 @@ export function mountTips(root: HTMLElement, box: HTMLElement): { hide: () => vo
     current = null;
     box.classList.remove('is-shown');
   };
+  const markOf = (stop: Element): DOMRect => (stop.querySelector('.dot, .point, .bar, .cross') ?? stop).getBoundingClientRect();
   const show = (stop: Element): void => {
     if (stop !== current) {
       current?.classList.remove('is-on');
@@ -49,7 +50,7 @@ export function mountTips(root: HTMLElement, box: HTMLElement): { hide: () => vo
       fill(box, (stop as SVGElement).dataset.tip ?? '');
     }
     box.classList.add('is-shown');
-    const mark = (stop.querySelector('.dot, .point, .bar, .cross') ?? stop).getBoundingClientRect();
+    const mark = markOf(stop);
     const size = box.getBoundingClientRect();
     const room = document.documentElement.clientWidth;
     // 預設放在右邊，放不下就換到左邊，不蓋住正在看的那一點
@@ -64,7 +65,17 @@ export function mountTips(root: HTMLElement, box: HTMLElement): { hide: () => vo
     if (current && !(event.target as Element).closest('.stop')) hide();
   });
   root.addEventListener('pointerleave', hide);
-  window.addEventListener('scroll', hide, { passive: true });
+  // 用 Tab 走到圖上時瀏覽器會自己捲動，所以捲動時跟著那一點走，捲出畫面才收起來
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!current) return;
+      const { top, bottom } = markOf(current);
+      if (bottom < 0 || top > window.innerHeight) hide();
+      else show(current);
+    },
+    { passive: true },
+  );
 
   on(root, 'keydown', '[data-plot]', (plot, event) => {
     const { key } = event as KeyboardEvent;

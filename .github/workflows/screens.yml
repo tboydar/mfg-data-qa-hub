@@ -23,6 +23,6 @@ jobs:
           git config user.email noreply@anthropic.com
           git checkout --orphan tmp-screens-out
           git rm -rfq --cached .
-          cp /tmp/e2e.log screenshots/e2e.log; cp /tmp/e2e.log screenshots/e2e.log; cp /tmp/e2e.log screenshots/e2e.log; git add -f screenshots
+          cp /tmp/e2e.log screenshots/e2e.log; cp /tmp/e2e.log screenshots/e2e.log; cp /tmp/e2e.log screenshots/e2e.log; cp /tmp/e2e.log screenshots/e2e.log; git add -f screenshots
           git commit -qm "畫面"
           git push -f origin tmp-screens-out

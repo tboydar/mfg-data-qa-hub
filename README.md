@@ -66,6 +66,12 @@ bun run test:e2e     # 瀏覽器測試，本機要先裝 Chrome
 1. repo 要是公開的。私人 repo 只跑檢查，不部署。
 2. Settings → Pages → Build and deployment → Source 選 **GitHub Actions**，然後到 Actions 重跑一次。
 
+改版前後各有一個標籤：`tables-only` 是只有表格的版本，`charts-3d` 是加上圖表和 3D 的版本。要退回只有表格的畫面，執行下面這行再推到 `main`，之後的其他修改會保留：
+
+```sh
+git revert --no-edit tables-only..charts-3d
+```
+
 ## 接上 Cloudflare Workers AI（選用）
 
 不接也能用，讀題固定用規則模擬。要接的話，在自己的電腦執行：
@@ -94,7 +100,7 @@ curl https://<Worker 網址>/health
 ## 測試蓋到哪裡
 
 - 單元測試：資料每次產生都相同、權限遮蔽、九個指標和 SQLite 的結果一致、讀題規則、Worker 的每一種拒絕和錯誤。
-- 圖表和 3D：圖上每一點等於表格那一格；權限外和遮蔽的數字不會送進圖和 3D；燈號門檻；不支援 WebGL 時換成平面圖。
+- 圖表和 3D：圖上每一點等於表格那一格；權限外和遮蔽的數字不會送進圖和 3D；燈號門檻；不支援 WebGL 時換成平面圖；提示框在捲動時跟著那一點走。
 - 頁面測試：四種身分打開八個頁面；同一個數字在問數據、月報表、指標口徑一致；預設身分走得完主要流程；問題裡的 HTML 只當文字。
 - 瀏覽器測試：電腦（1280）和手機（390）兩種寬度，檢查版面不會左右捲、無障礙規則、鍵盤操作、AI 成功與失敗的畫面。
 - Worker 打包：每次部署前先用 `bun run worker:dry-run` 試打包，不需要登入。
