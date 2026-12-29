@@ -67,7 +67,9 @@ export function buildRequest(question: string): unknown {
     ],
     tool_choice: 'required',
     temperature: 0,
-    max_completion_tokens: 600,
+    // 這個模型會先「想」再回答。轉換條件不需要，關掉比較快也比較省；上限留寬一點，萬一沒關成也不會被切斷
+    chat_template_kwargs: { enable_thinking: false },
+    max_completion_tokens: 800,
   };
 }
 
