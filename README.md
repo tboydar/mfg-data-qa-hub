@@ -1,0 +1,119 @@
+# 製造業問數據助理（作品集 Demo）
+
+用一句話問工廠的數字。同一個問題，廠長、財務、業務各只看得到自己權限內的部分，每個數字都能打開來源、公式和查詢紀錄。
+
+工廠、客戶、產品和所有數字都是虛構的。這不是任何公司的系統，也不是替客戶做的案子。
+
+[English summary](#english-summary) 在最後面。
+
+## 先看什麼
+
+1. 打開首頁，身分是「二廠廠長」。預設那一題有四個指標：產量和良率有數字，出貨金額和毛利率被擋下，並寫出原因。
+2. 按「看依據」，看這個數字用了哪張表的哪幾列、怎麼算、等同的 SQL。
+3. 在最上方把身分換成「財務」，同一題重查，出貨金額和毛利率出來了。
+4. 換成「資料管理員」，到「權限設定」改一格，再換回廠長看結果。每次修改和每次查詢都留在「查詢紀錄」。
+
+## 哪些是真的，哪些是模擬的
+
+| 項目                   | 這個 Demo                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 讀題                   | 接了 Worker 就真的呼叫 Cloudflare Workers AI；沒接、超過額度或回覆不合格時，改用規則模擬。答案上方一定寫明是哪一種        |
+| 數字、權限、來源、紀錄 | 真的計算，在瀏覽器裡跑。模型碰不到                                                                                        |
+| 資料                   | 程式用固定種子產生                                                                                                        |
+| 登入                   | 沒有，直接切換身分                                                                                                        |
+| 安全                   | 整包資料都在瀏覽器裡，所以權限只是示範規則，不能當安全機制。見 [ADR 3](docs/adr/0003-permissions-applied-when-reading.md) |
+
+## 在自己的電腦跑
+
+需要 [Bun](https://bun.sh) 1.4 以上。
+
+```sh
+bun install
+bun run dev          # 開發伺服器
+bun run check        # 型別、格式、單元測試、密鑰與用語檢查
+bun run build        # 產出 dist/
+bun run test:e2e     # 瀏覽器測試，本機要先裝 Chrome
+```
+
+## 資料怎麼流
+
+```
+問題 ─→ 讀題（Worker＋Workers AI，或規則）─→ 結構化查詢 ─→ 檢查 ─→ 依身分讀資料 ─→ 套指標公式 ─→ 畫面與紀錄
+```
+
+| 要改什麼                                 | 看這裡                                         |
+| ---------------------------------------- | ---------------------------------------------- |
+| 指標的名稱、別名，讀題用的詞彙，資料期間 | `src/shared/vocab.ts`                          |
+| 指標怎麼算、誰負責、別的算法、等同的 SQL | `src/domain/metrics.ts`                        |
+| 身分、範圍、預設權限                     | `src/domain/access.ts`                         |
+| 資料表和欄位，每個欄位屬於哪一種資料類別 | `src/data/model.ts`                            |
+| 虛構資料怎麼產生                         | `src/data/factory.ts`                          |
+| 規則讀題                                 | `src/domain/reader-rules.ts`                   |
+| 給模型的指示                             | `worker/src/prompt.ts`                         |
+| Worker 的來源、長度、次數限制            | `worker/src/index.ts`、`worker/wrangler.jsonc` |
+| 換模型                                   | `src/shared/reader-api.ts` 的 `MODEL`          |
+
+新增一個指標：在 `vocab.ts` 加代號和說法，在 `metrics.ts` 加定義。型別檢查會提醒漏了哪裡，測試會拿 SQLite 比對公式和 SQL。
+
+## 部署網站
+
+推到 `main` 之後，GitHub Actions 會跑完全部檢查再部署到 GitHub Pages。第一次要手動做兩件事：
+
+1. repo 要是公開的。私人 repo 只跑檢查，不部署。
+2. Settings → Pages → Build and deployment → Source 選 **GitHub Actions**，然後到 Actions 重跑一次。
+
+## 接上 Cloudflare Workers AI（選用）
+
+不接也能用，讀題固定用規則模擬。要接的話，在自己的電腦執行：
+
+```sh
+npx wrangler@4 login
+npx wrangler@4 deploy --config worker/wrangler.jsonc
+```
+
+登入多個 Cloudflare 帳號時，wrangler 會問要部署到哪一個。部署完會印出 Worker 的網址。先確認它活著（不會呼叫模型）：
+
+```sh
+curl https://<Worker 網址>/health
+```
+
+再把網址交給網站：repo 的 Settings → Secrets and variables → Actions → **Variables** 分頁 → New repository variable，名稱 `READER_URL`，值是 `https://<Worker 網址>`，最後到 Actions 重跑一次部署。這個網址是公開的，不是密鑰。
+
+要注意的事：
+
+- 網站不在 `https://tboydar.github.io` 的話，先改 `worker/wrangler.jsonc` 的 `ALLOWED_ORIGINS`，不然會被擋。
+- 免費額度每天 10,000 neurons，估計約 650 題。Workers Free 方案用完就停，畫面改用規則；Workers Paid 方案會開始計費。估法和限制見 [ADR 5](docs/adr/0005-worker-limits-and-cost.md)。
+- 要停掉：刪除 `READER_URL` 變數並重跑部署；Worker 用 `npx wrangler@4 delete --config worker/wrangler.jsonc` 移除。
+- 自動測試用的是假的模型回覆，所以測得到限制、退回和畫面，測不到模型讀得準不準。接上之後請自己問幾題，對一下畫面上「讀到的條件」。
+
+## 測試蓋到哪裡
+
+- 單元測試：資料每次產生都相同、權限遮蔽、九個指標和 SQLite 的結果一致、讀題規則、Worker 的每一種拒絕和錯誤。
+- 頁面測試：四種身分打開七個頁面；同一個數字在問數據、月報表、指標口徑一致；預設身分走得完主要流程；問題裡的 HTML 只當文字。
+- 瀏覽器測試：電腦（1280）和手機（390）兩種寬度，檢查版面不會左右捲、無障礙規則、鍵盤操作、AI 成功與失敗的畫面。
+
+## 設計決定
+
+1. [AI 只讀題，不碰數字](docs/adr/0001-ai-only-reads-the-question.md)
+2. [AI 讀不成就改用規則，而且寫在畫面上](docs/adr/0002-rules-fallback-shown-on-screen.md)
+3. [權限在讀資料時執行](docs/adr/0003-permissions-applied-when-reading.md)
+4. [每個指標只有一個定義](docs/adr/0004-one-definition-per-metric.md)
+5. [讀題 Worker 的限制和費用](docs/adr/0005-worker-limits-and-cost.md)
+6. [靜態網站、固定種子的資料、不用框架](docs/adr/0006-static-site-fixed-data.md)
+
+## 已知的限制
+
+- 只能問九個指標，一次一段期間，只能用廠別篩選。
+- 不解釋原因，也不預測。
+- 狀態存在各自的瀏覽器，不會同步。
+- `index.html` 設了 `noindex`，搜尋引擎找不到。想被搜尋到就拿掉那一行。
+
+## English summary
+
+A portfolio demo of a natural-language data assistant for manufacturers. Plant manager, finance and sales ask the same question and each gets only the figures their role allows. Every figure opens to its source rows, formula, equivalent SQL and query log.
+
+The language model only turns the question into a structured query (metric, period, plant). Figures, permissions and lineage are computed by code. The model runs behind an optional Cloudflare Worker; without it, a rule-based reader takes over and the page says so. All companies, people and numbers are fictional. Static site, TypeScript, no front-end framework.
+
+Run it with `bun install && bun run dev`. MIT licence.
+
+個人作品集，與任何公司無關。
