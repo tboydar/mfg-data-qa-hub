@@ -1,0 +1,94 @@
+$ bun run build:e2e && playwright test "--workers=4"
+$ READER_URL= vite build --outDir dist-e2e/plain && READER_URL=https://reader.example vite build --outDir dist-e2e/ai
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-e2e/plain/index.html                   1.15 kB │ gzip:   0.71 kB
+dist-e2e/plain/assets/index-YlACvYGe.css   18.19 kB │ gzip:   4.98 kB
+dist-e2e/plain/assets/index-BREtBOAN.js    94.39 kB │ gzip:  34.06 kB
+dist-e2e/plain/assets/campus-C7o6wY61.js  589.08 kB │ gzip: 149.91 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 172ms
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-e2e/ai/index.html                   1.19 kB │ gzip:   0.72 kB
+dist-e2e/ai/assets/index-YlACvYGe.css   18.19 kB │ gzip:   4.98 kB
+dist-e2e/ai/assets/index-BREtBOAN.js    94.39 kB │ gzip:  34.06 kB
+dist-e2e/ai/assets/campus-C7o6wY61.js  589.08 kB │ gzip: 149.91 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 158ms
+
+Running 54 tests using 4 workers
+
+  ✓   1 [desktop] › tests/e2e/ai.e2e.ts:43:3 › 問太快：改用規則，答案照樣出來 (3.5s)
+  ✓   3 [desktop] › tests/e2e/ai.e2e.ts:43:3 › 模型回覆不合格：改用規則，答案照樣出來 (3.6s)
+  ✓   4 [desktop] › tests/e2e/ai.e2e.ts:43:3 › 額度用完：改用規則，答案照樣出來 (3.8s)
+  ✓   2 [desktop] › tests/e2e/ai.e2e.ts:26:1 › AI 讀題：寫明是 AI 讀的，送出去的只有問題 (3.9s)
+  ✓   5 [desktop] › tests/e2e/ai.e2e.ts:54:1 › 等模型啟動時，畫面說明為什麼要等 (917ms)
+  ✓   6 [desktop] › tests/e2e/ai.e2e.ts:71:1 › 連不到 Worker：改用規則 (894ms)
+  ✓   7 [desktop] › tests/e2e/ai.e2e.ts:79:1 › 選了規則模擬就不會呼叫 Worker (1.1s)
+  ✓   8 [desktop] › tests/e2e/overview.e2e.ts:35:3 › 3D 廠區 › 只在工廠總覽下載 three.js (2.5s)
+  ✓  12 [desktop] › tests/e2e/overview.e2e.ts:99:1 › 使用者設定減少動態時先給平面圖，不下載 three.js (762ms)
+  ✓  13 [desktop] › tests/e2e/overview.e2e.ts:109:1 › 瀏覽器不支援 WebGL 時改用平面圖，並寫明原因 (565ms)
+  ✓  14 [desktop] › tests/e2e/overview.e2e.ts:121:1 › 月份滑桿用鍵盤可以拉，整頁數字一起換 (8.1s)
+  ✓  15 [desktop] › tests/e2e/overview.e2e.ts:132:1 › 圖表可以用鍵盤逐點看數字 (720ms)
+  ✓  11 [desktop] › tests/e2e/overview.e2e.ts:87:3 › 3D 廠區 › 可以切成平面圖，內容一樣 (13.4s)
+  ✓   9 [desktop] › tests/e2e/overview.e2e.ts:73:3 › 3D 廠區 › 業務看不到產量，圖上改用出貨數量；資料管理員只看得到位置 (15.3s)
+  ✓  17 [desktop] › tests/e2e/site.e2e.ts:24:3 › 問數據：版面、無障礙、沒有錯誤 (2.5s)
+  ✓  18 [desktop] › tests/e2e/site.e2e.ts:24:3 › 月報表：版面、無障礙、沒有錯誤 (2.3s)
+  ✓  19 [desktop] › tests/e2e/site.e2e.ts:24:3 › 指標口徑：版面、無障礙、沒有錯誤 (1.6s)
+  ✓  16 [desktop] › tests/e2e/site.e2e.ts:24:3 › 工廠總覽：版面、無障礙、沒有錯誤 (6.3s)
+  ✓  20 [desktop] › tests/e2e/site.e2e.ts:24:3 › 資料來源：版面、無障礙、沒有錯誤 (2.0s)
+  ✓  22 [desktop] › tests/e2e/site.e2e.ts:24:3 › 查詢紀錄：版面、無障礙、沒有錯誤 (1.4s)
+  ✓  21 [desktop] › tests/e2e/site.e2e.ts:24:3 › 權限設定：版面、無障礙、沒有錯誤 (2.0s)
+  ✓  25 [desktop] › tests/e2e/site.e2e.ts:102:1 › 重新整理後紀錄還在，恢復示範資料後回到一開始 (981ms)
+  ✓  23 [desktop] › tests/e2e/site.e2e.ts:24:3 › 關於：版面、無障礙、沒有錯誤 (1.7s)
+  ✓  24 [desktop] › tests/e2e/site.e2e.ts:69:1 › 預設身分的主要流程：看依據、換題目、換身分、查紀錄 (1.8s)
+  ✓  27 [desktop] › tests/e2e/site.e2e.ts:125:1 › 沒有接 AI 的版本：不連任何外部網址，並寫明是規則模擬 (665ms)
+  ✓  26 [desktop] › tests/e2e/site.e2e.ts:113:1 › 資料管理員改權限，廠長那邊立刻生效 (1.1s)
+  ✓  30 [phone] › tests/e2e/ai.e2e.ts:43:3 › 問太快：改用規則，答案照樣出來 (686ms)
+  ✓  29 [phone] › tests/e2e/ai.e2e.ts:43:3 › 額度用完：改用規則，答案照樣出來 (1.5s)
+  ✓  28 [phone] › tests/e2e/ai.e2e.ts:26:1 › AI 讀題：寫明是 AI 讀的，送出去的只有問題 (1.7s)
+  ✓  31 [phone] › tests/e2e/ai.e2e.ts:43:3 › 模型回覆不合格：改用規則，答案照樣出來 (694ms)
+  ✓  32 [phone] › tests/e2e/ai.e2e.ts:54:1 › 等模型啟動時，畫面說明為什麼要等 (709ms)
+  ✓  33 [phone] › tests/e2e/ai.e2e.ts:71:1 › 連不到 Worker：改用規則 (648ms)
+  -  35 [phone] › tests/e2e/overview.e2e.ts:35:3 › 3D 廠區 › 只在工廠總覽下載 three.js
+  -  37 [phone] › tests/e2e/overview.e2e.ts:73:3 › 3D 廠區 › 業務看不到產量，圖上改用出貨數量；資料管理員只看得到位置
+  -  38 [phone] › tests/e2e/overview.e2e.ts:87:3 › 3D 廠區 › 可以切成平面圖，內容一樣
+  -  36 [phone] › tests/e2e/overview.e2e.ts:45:3 › 3D 廠區 › 真的有畫出場景，標籤點得到，離開後畫布釋放
+  ✓  34 [phone] › tests/e2e/ai.e2e.ts:79:1 › 選了規則模擬就不會呼叫 Worker (757ms)
+  ✓  39 [phone] › tests/e2e/overview.e2e.ts:109:1 › 瀏覽器不支援 WebGL 時改用平面圖，並寫明原因 (581ms)
+  ✓  40 [phone] › tests/e2e/overview.e2e.ts:99:1 › 使用者設定減少動態時先給平面圖，不下載 three.js (605ms)
+  ✓  41 [phone] › tests/e2e/overview.e2e.ts:121:1 › 月份滑桿用鍵盤可以拉，整頁數字一起換 (633ms)
+  ✓  42 [phone] › tests/e2e/overview.e2e.ts:132:1 › 圖表可以用鍵盤逐點看數字 (844ms)
+  ✓  43 [phone] › tests/e2e/site.e2e.ts:24:3 › 工廠總覽：版面、無障礙、沒有錯誤 (2.3s)
+  ✓  44 [phone] › tests/e2e/site.e2e.ts:24:3 › 問數據：版面、無障礙、沒有錯誤 (2.9s)
+  ✓  45 [phone] › tests/e2e/site.e2e.ts:24:3 › 月報表：版面、無障礙、沒有錯誤 (2.5s)
+  ✓  46 [phone] › tests/e2e/site.e2e.ts:24:3 › 指標口徑：版面、無障礙、沒有錯誤 (2.3s)
+  ✓  48 [phone] › tests/e2e/site.e2e.ts:24:3 › 權限設定：版面、無障礙、沒有錯誤 (1.9s)
+  ✓  47 [phone] › tests/e2e/site.e2e.ts:24:3 › 資料來源：版面、無障礙、沒有錯誤 (2.4s)
+  ✓  49 [phone] › tests/e2e/site.e2e.ts:24:3 › 查詢紀錄：版面、無障礙、沒有錯誤 (1.7s)
+  ✓  52 [phone] › tests/e2e/site.e2e.ts:102:1 › 重新整理後紀錄還在，恢復示範資料後回到一開始 (786ms)
+  ✓  50 [phone] › tests/e2e/site.e2e.ts:24:3 › 關於：版面、無障礙、沒有錯誤 (2.1s)
+  ✓  54 [phone] › tests/e2e/site.e2e.ts:125:1 › 沒有接 AI 的版本：不連任何外部網址，並寫明是規則模擬 (576ms)
+  ✓  51 [phone] › tests/e2e/site.e2e.ts:69:1 › 預設身分的主要流程：看依據、換題目、換身分、查紀錄 (2.6s)
+  ✓  53 [phone] › tests/e2e/site.e2e.ts:113:1 › 資料管理員改權限，廠長那邊立刻生效 (1.2s)
+  ✓  10 [desktop] › tests/e2e/overview.e2e.ts:45:3 › 3D 廠區 › 真的有畫出場景，標籤點得到，離開後畫布釋放 (43.9s)
+
+  4 skipped
+  50 passed (1.1m)
