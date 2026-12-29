@@ -49,6 +49,9 @@ h1 {
 h2 {
   margin: 36px 0 8px;
   font-size: 1.25rem;
+  /* 標題是使用者問的那句話，盡量在標點斷行 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 h3 {
   margin: 0 0 8px;
@@ -199,7 +202,12 @@ nav a[aria-current] {
 }
 #main {
   margin-top: 16px;
-  padding-block: 28px 48px;
+  padding-block: 0 48px;
+}
+#main::before {
+  content: "";
+  display: block;
+  margin-bottom: 28px;
   border-top: 1px solid var(--line);
 }
 .foot {
@@ -495,7 +503,10 @@ code {
     padding: 0;
   }
   #main {
-    padding-block: 20px 32px;
+    padding-block: 0 32px;
+  }
+  #main::before {
+    margin-bottom: 20px;
   }
   .reading {
     grid-template-columns: 1fr;
