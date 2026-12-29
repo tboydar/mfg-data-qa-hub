@@ -97,7 +97,7 @@ export function checkGrants(input: unknown): Grants | null {
   for (const role of ROLE_IDS) {
     const row = (input as Record<string, unknown>)[role];
     if (typeof row !== 'object' || row === null) return null;
-    for (const cls of DATA_CLASS_IDS) if (!(String((row as Record<string, unknown>)[cls]) in GRANT_NAMES)) return null;
+    for (const cls of DATA_CLASS_IDS) if (!Object.hasOwn(GRANT_NAMES, String((row as Record<string, unknown>)[cls]))) return null;
   }
   return input as Grants;
 }
