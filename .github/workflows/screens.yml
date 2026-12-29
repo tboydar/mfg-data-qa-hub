@@ -1,0 +1,28 @@
+name: 暫時產生畫面
+on:
+  push:
+    branches: [tmp-screens]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: |
+          bunx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - run: bun run test:e2e
+        continue-on-error: true
+      - run: |
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git checkout --orphan tmp-screens-out
+          git rm -rfq --cached .
+          git add -f screenshots
+          git commit -qm "畫面"
+          git push -f origin tmp-screens-out
