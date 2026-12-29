@@ -8,6 +8,7 @@ import { periodName } from '../domain/period.ts';
 import type { StructuredQuery } from '../shared/query.ts';
 import { GROUP_WORDS, METRIC_WORDS, type MetricId, PLANT_WORDS, type PlantId } from '../shared/vocab.ts';
 import { html, type Safe } from './dom.ts';
+import { icon } from './icons.ts';
 
 export const integer = (value: number): string => Math.round(value).toLocaleString('en-US');
 
@@ -34,16 +35,19 @@ type Tone = keyof typeof SHAPES;
 export const mark = (tone: Tone, text: string): Safe =>
   html`<span class="mark mark-${tone}"><span aria-hidden="true">${SHAPES[tone]}</span>${text}</span>`;
 
-const STATUS_MARKS: Record<Status, [Tone, string]> = {
-  ok: ['ok', '可看'],
-  masked: ['warn', '遮蔽'],
-  denied: ['crit', '不可看'],
-  empty: ['warn', '沒有資料'],
-};
-export const statusMark = (status: Status): Safe => mark(...STATUS_MARKS[status]);
+/** 看不到不是壞消息，所以不用紅色和黃色。那兩個顏色留給產線的異常和留意。 */
+const shut = (id: 'lock' | 'hide', text: string): Safe => html`<span class="mark mark-shut">${icon(id)}${text}</span>`;
 
-const GRANT_TONES: Record<Grant, Tone> = { read: 'ok', mask: 'warn', deny: 'crit' };
-export const grantMark = (grant: Grant): Safe => mark(GRANT_TONES[grant], GRANT_NAMES[grant]);
+export function statusMark(status: Status): Safe {
+  if (status === 'masked') return shut('hide', '遮蔽');
+  if (status === 'denied') return shut('lock', '不可看');
+  return status === 'ok' ? mark('ok', '可看') : html`<span class="mark mark-shut">沒有資料</span>`;
+}
+
+export function grantMark(grant: Grant): Safe {
+  if (grant === 'read') return mark('ok', GRANT_NAMES.read);
+  return shut(grant === 'mask' ? 'hide' : 'lock', GRANT_NAMES[grant]);
+}
 
 /** 表格裡放一個指標：有數字就寫數字，沒有就寫狀態和缺的權限。 */
 export function metricCell(item: MetricAnswer): Safe {

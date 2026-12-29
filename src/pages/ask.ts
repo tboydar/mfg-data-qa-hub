@@ -1,6 +1,6 @@
 // 問數據：打一句話，看到自己權限內的數字，每個數字都能打開來源、公式和查詢紀錄。
 
-import { answerCharts } from '../charts/answer-charts.ts';
+import { answerCharts, isBeside } from '../charts/answer-charts.ts';
 import { href } from '../core/router.ts';
 import { FIRST_QUESTION, store } from '../core/store.ts';
 import { TABLES } from '../data/model.ts';
@@ -230,9 +230,8 @@ function result(): Safe {
       <dl class="reading" id="reading">${queryText(role, reading.query).map(({ label, text }) => html`<div><dt>${label}</dt><dd>${text}</dd></div>`)}</dl>
       ${notes.length ? html`<ul class="notes" id="notes">${notes.map((note) => html`<li>${note}</li>`)}</ul>` : ''}
       ${answerTable(found)}
-      ${groupTable(found)}
+      <div class="${isBeside(found) ? 'beside' : ''}"><div>${groupTable(found)}</div>${answerCharts(found, grants)}</div>
     </section>
-    ${answerCharts(found, grants)}
     ${evidence(found, reading, logId)}
     ${comparison(found)}`;
 }
