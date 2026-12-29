@@ -30,6 +30,33 @@ for (const [path, title] of PAGES) {
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra).toBe(0);
 
+    // 可以左右捲的表格不能把字擠成一字一行
+    const squeezed = await page.evaluate(() =>
+      [...document.querySelectorAll('.scroll th, .scroll td')].flatMap((cell) => {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        const found: string[] = [];
+        while (walker.nextNode()) {
+          const text = walker.currentNode.textContent!.trim();
+          const range = document.createRange();
+          range.selectNodeContents(walker.currentNode);
+          const lines = range.getClientRects().length;
+          if (lines > 1 && text.length / lines < 3) found.push(text);
+        }
+        return found;
+      }),
+    );
+    expect(squeezed).toEqual([]);
+
+    // 手機上一列一塊的表格，值要全部排在欄名右邊
+    if (info.project.name === 'phone') {
+      const fallen = await page.evaluate(() =>
+        [...document.querySelectorAll('.stack td[data-label] > *')]
+          .filter((value) => value.getClientRects()[0].left < value.parentElement!.getBoundingClientRect().left + 96)
+          .map((value) => value.textContent),
+      );
+      expect(fallen).toEqual([]);
+    }
+
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
     expect(errors).toEqual([]);
