@@ -74,14 +74,18 @@ git revert --no-edit 5ad0a67..693b5d5
 
 ## 接上 Cloudflare Workers AI（選用）
 
-不接也能用，讀題固定用規則模擬。要接的話，在自己的電腦執行：
+線上的網站已經接上，用的是 Workers Free 方案。不接也能用，讀題固定用規則模擬。自己要接的話，有兩種做法。
+
+**從 Cloudflare 後台接 GitHub（線上網站用這種）**：Workers & Pages → Create → 匯入這個 repo，名稱填 `mfg-data-qa-reader`，部署指令填 `npx wrangler deploy --config worker/wrangler.jsonc`。之後每次推到 `main`，Cloudflare 都會自己重新部署 Worker，不等 GitHub Actions 的檢查結果。
+
+**從自己的電腦部署**：登入多個 Cloudflare 帳號時，wrangler 會問要部署到哪一個。
 
 ```sh
 npx wrangler@4 login
 npx wrangler@4 deploy --config worker/wrangler.jsonc
 ```
 
-登入多個 Cloudflare 帳號時，wrangler 會問要部署到哪一個。部署完會印出 Worker 的網址。先確認它活著（不會呼叫模型）：
+部署完會有一個 Worker 的網址。先確認它活著（不會呼叫模型）：
 
 ```sh
 curl https://<Worker 網址>/health
@@ -93,8 +97,9 @@ curl https://<Worker 網址>/health
 
 - 網站不在 `https://tboydar.github.io` 的話，先改 `worker/wrangler.jsonc` 的 `ALLOWED_ORIGINS`，不然會被擋。
 - 全站每天最多 100 題（`worker/wrangler.jsonc` 的 `DAILY_READS`），用完就改用規則，台灣時間早上 8 點重新計算。估計最多用 3,600 neurons，在每天免費的 10,000 以內。估法和限制見 [ADR 5](docs/adr/0005-worker-limits-and-cost.md)。
-- 要馬上停掉 AI：在 Cloudflare 後台把 Worker 的 `DAILY_READS` 改成 0，畫面就改用規則。下次部署會還原成設定檔的數字，要長期停用請改設定檔。
+- 要馬上停掉 AI：在 Cloudflare 後台把 Worker 的 `DAILY_READS` 改成 0，畫面就改用規則。下次部署（包括推到 `main`）會還原成設定檔的數字，要長期停用請改設定檔。
 - 要整個移除：刪除 `READER_URL` 變數並重跑部署；Worker 用 `npx wrangler@4 delete --config worker/wrangler.jsonc` 移除。
+- 一陣子沒人問的話，模型要先啟動，第一題可能要等半分鐘；頁面最多等 45 秒，超過就改用規則。
 - 自動測試用的是假的模型回覆，所以測得到限制、退回和畫面，測不到模型讀得準不準。接上之後請自己問幾題，對一下畫面上「讀到的條件」。
 
 ## 測試蓋到哪裡

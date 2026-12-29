@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { FALLBACK_TEXT, type Fallback, readerUrl, readQuestion } from '../../src/domain/reader.ts';
+import { FALLBACK_TEXT, type Fallback, readerUrl, readQuestion, TIMEOUT_MS } from '../../src/domain/reader.ts';
 import type { StructuredQuery } from '../../src/shared/query.ts';
+import { AI_TIMEOUT_MS } from '../../worker/src/handle.ts';
 
 const URL = 'https://reader.example';
 const QUESTION = '二廠上個月的良率';
@@ -29,6 +30,13 @@ describe('AI 讀題', () => {
     expect(
       await readQuestion('天氣', { url: URL, useAi: true, fetcher: answer({ ok: true, query: null, reason: 'no-metric', model: 'm' }) }),
     ).toMatchObject({ by: 'ai', query: null, reason: 'no-metric' });
+  });
+});
+
+describe('等待時間', () => {
+  test('等得到模型第一次啟動，而且頁面等得比 Worker 久', () => {
+    expect(AI_TIMEOUT_MS).toBeGreaterThanOrEqual(30_000);
+    expect(TIMEOUT_MS).toBeGreaterThan(AI_TIMEOUT_MS);
   });
 });
 

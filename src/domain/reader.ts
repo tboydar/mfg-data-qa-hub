@@ -33,7 +33,8 @@ export const FALLBACK_TEXT: Record<Fallback, string> = {
   bad_request: 'AI 服務看不懂這個要求，改用規則模擬',
 };
 
-const TIMEOUT_MS = 15_000;
+/** 要比 Worker 等模型的時間長，不然 Worker 說的原因來不及傳回來。 */
+export const TIMEOUT_MS = 45_000;
 
 /** 建置時寫進 index.html 的 Worker 網址。沒有設定、或不是 https，就當作沒有接上。 */
 export function readerUrl(doc: Document = document): string | null {
