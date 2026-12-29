@@ -49,6 +49,9 @@ h1 {
 h2 {
   margin: 36px 0 8px;
   font-size: 1.25rem;
+  /* 標題是使用者問的那句話，盡量在標點斷行 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 h3 {
   margin: 0 0 8px;
@@ -199,7 +202,12 @@ nav a[aria-current] {
 }
 #main {
   margin-top: 16px;
-  padding-block: 28px 48px;
+  padding-block: 0 48px;
+}
+#main::before {
+  content: "";
+  display: block;
+  margin-bottom: 28px;
   border-top: 1px solid var(--line);
 }
 .foot {
@@ -398,6 +406,13 @@ dt {
   position: relative;
   overflow-x: auto;
 }
+/* 中文預設每個字都能斷行，窄螢幕會變成一字一行。這裡只在標點斷，放不下就左右捲 */
+.scroll .grid {
+  word-break: keep-all;
+}
+.scroll .rows {
+  white-space: nowrap;
+}
 .act {
   width: 1%;
   white-space: nowrap;
@@ -488,7 +503,10 @@ code {
     padding: 0;
   }
   #main {
-    padding-block: 20px 32px;
+    padding-block: 0 32px;
+  }
+  #main::before {
+    margin-bottom: 20px;
   }
   .reading {
     grid-template-columns: 1fr;
@@ -538,13 +556,16 @@ code {
     text-align: left;
     white-space: normal;
   }
+  /* 欄名浮在左邊，值照一般文字排。用 grid 會把值裡的每個連結都拆成一格 */
   .grid.stack td[data-label] {
-    display: grid;
-    grid-template-columns: 6.5em minmax(0, 1fr);
-    gap: 8px;
+    display: flow-root;
+    padding-left: 7.75em;
   }
   .stack td[data-label]::before {
     content: attr(data-label);
+    float: left;
+    width: 7.25em;
+    margin-left: -7.75em;
     color: var(--muted);
   }
   .grid.stack .act button {

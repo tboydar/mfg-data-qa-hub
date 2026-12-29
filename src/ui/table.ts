@@ -12,7 +12,7 @@ export function sampleRows(slice: Slice, count: number): Safe {
   if (!rows.length) return html`<p class="muted">${slice.blocked ?? '這個範圍沒有資料'}。</p>`;
   return html`
     <div class="scroll" tabindex="0" role="region" aria-label="${TABLES[slice.table].name}的樣本列，可以左右捲動">
-      <table class="grid">
+      <table class="grid rows">
         <caption>${TABLES[slice.table].name}：最近 ${rows.length} 列，共 ${slice.rows.length} 列</caption>
         <thead><tr>${columns.map(({ column }) => html`<th scope="col" class="${column.numeric ? 'num' : ''}">${column.name}</th>`)}</tr></thead>
         <tbody>${rows.map((row) => html`<tr>${columns.map(({ column }) => html`<td class="${column.numeric ? 'num' : ''}">${cell(column, row[column.id])}</td>`)}</tr>`)}</tbody>

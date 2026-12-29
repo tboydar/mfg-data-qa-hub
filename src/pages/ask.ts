@@ -93,7 +93,7 @@ function answerTable(result: Answer): Safe {
   return html`
     <table class="grid stack" id="answer">
       <caption class="sr-only">查詢結果</caption>
-      <thead><tr><th scope="col">指標</th><th scope="col" class="num">數字</th><th scope="col">和${before ? periodName(before.from, before.to) : '前一期'}比</th><th scope="col">資料來源</th><th scope="col">狀態</th><th scope="col"><span class="sr-only">依據</span></th></tr></thead>
+      <thead><tr><th scope="col">指標</th><th scope="col" class="num">數字</th><th scope="col">${before ? `和 ${periodName(before.from, before.to)} 比` : '和前一期比'}</th><th scope="col">資料來源</th><th scope="col">狀態</th><th scope="col"><span class="sr-only">依據</span></th></tr></thead>
       <tbody>${result.metrics.map((item, i) => {
         const metric = METRICS[item.metric];
         const isOpen = i === selected;
