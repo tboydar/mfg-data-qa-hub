@@ -66,11 +66,13 @@ bun run test:e2e     # 瀏覽器測試，本機要先裝 Chrome
 1. repo 要是公開的。私人 repo 只跑檢查，不部署。
 2. Settings → Pages → Build and deployment → Source 選 **GitHub Actions**，然後到 Actions 重跑一次。
 
-`5ad0a67` 是只有表格的最後一版，接著五個 commit 加上圖表和 3D。要退回只有表格的畫面，執行下面這行再推到 `main`，之後的其他修改會保留：
+`5ad0a67` 是只有表格的最後一版，圖表和 3D 是後來七個 commit 加上的。要退回只有表格的畫面，執行下面這行再推到 `main`。AI 讀題等其他修改會保留，說明文件有衝突時留新版：
 
 ```sh
-git revert --no-edit 5ad0a67..693b5d5
+git revert --no-edit -X ours 5850cd7 944f7fe 693b5d5 cd360a1 dea5328 707528b 219c688
 ```
+
+之後如果又改了圖表或 3D，把那些 commit 編號加在最前面，新的在前。
 
 ## 接上 Cloudflare Workers AI（選用）
 
