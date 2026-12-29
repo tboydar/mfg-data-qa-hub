@@ -7,8 +7,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 const external = process.env.E2E_BASE_URL;
 const ci = !!process.env.CI;
+// 兩份網站要同時開。Vite 預設一個專案只准一個 preview，所以要加 --bypass-lock
 const site = (dir: string, port: number) => ({
-  command: `bunx vite preview --outDir ${dir} --port ${port} --strictPort`,
+  command: `bunx vite preview --outDir ${dir} --port ${port} --strictPort --bypass-lock`,
   url: `http://localhost:${port}/`,
   reuseExistingServer: !ci,
 });
