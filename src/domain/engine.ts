@@ -135,7 +135,9 @@ function answerMetric(grants: Grants, role: RoleId, query: StructuredQuery, id: 
     const buckets = new Map<string, Row[]>(id === 'complaints' ? emptyKeys(groupBy, role, query).map((key) => [key, []]) : []);
     for (const row of tables[metric.main]!) {
       const key = groupKey(metric, groupBy, row);
-      buckets.set(key, [...(buckets.get(key) ?? []), row]);
+      const bucket = buckets.get(key);
+      if (bucket) bucket.push(row);
+      else buckets.set(key, [row]);
     }
     groups = [...buckets].map(([key, rows]) => ({ key, label: groupLabel(groupBy, key), value: compute({ ...tables, [metric.main]: rows }).value }));
     if (groupBy === 'plant' || groupBy === 'month') groups.sort((a, b) => a.key.localeCompare(b.key));

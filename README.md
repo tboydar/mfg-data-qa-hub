@@ -41,17 +41,18 @@ bun run test:e2e     # 瀏覽器測試，本機要先裝 Chrome
 問題 ─→ 讀題（Worker＋Workers AI，或規則）─→ 結構化查詢 ─→ 檢查 ─→ 依身分讀資料 ─→ 套指標公式 ─→ 畫面與紀錄
 ```
 
-| 要改什麼                                 | 看這裡                                         |
-| ---------------------------------------- | ---------------------------------------------- |
-| 指標的名稱、別名，讀題用的詞彙，資料期間 | `src/shared/vocab.ts`                          |
-| 指標怎麼算、誰負責、別的算法、等同的 SQL | `src/domain/metrics.ts`                        |
-| 身分、範圍、預設權限                     | `src/domain/access.ts`                         |
-| 資料表和欄位，每個欄位屬於哪一種資料類別 | `src/data/model.ts`                            |
-| 虛構資料怎麼產生                         | `src/data/factory.ts`                          |
-| 規則讀題                                 | `src/domain/reader-rules.ts`                   |
-| 給模型的指示                             | `worker/src/prompt.ts`                         |
-| Worker 的來源、長度、次數限制            | `worker/src/index.ts`、`worker/wrangler.jsonc` |
-| 換模型                                   | `src/shared/reader-api.ts` 的 `MODEL`          |
+| 要改什麼                                 | 看這裡                                |
+| ---------------------------------------- | ------------------------------------- |
+| 指標的名稱、別名，讀題用的詞彙，資料期間 | `src/shared/vocab.ts`                 |
+| 指標怎麼算、誰負責、別的算法、等同的 SQL | `src/domain/metrics.ts`               |
+| 身分、範圍、預設權限                     | `src/domain/access.ts`                |
+| 資料表和欄位，每個欄位屬於哪一種資料類別 | `src/data/model.ts`                   |
+| 虛構資料怎麼產生                         | `src/data/factory.ts`                 |
+| 規則讀題                                 | `src/domain/reader-rules.ts`          |
+| 給模型的指示                             | `worker/src/prompt.ts`                |
+| Worker 的來源、長度限制和檢查順序        | `worker/src/handle.ts`                |
+| 每分鐘和每天的次數上限                   | `worker/wrangler.jsonc`               |
+| 換模型                                   | `src/shared/reader-api.ts` 的 `MODEL` |
 
 新增一個指標：在 `vocab.ts` 加代號和說法，在 `metrics.ts` 加定義。型別檢查會提醒漏了哪裡，測試會拿 SQLite 比對公式和 SQL。
 
@@ -82,8 +83,9 @@ curl https://<Worker 網址>/health
 要注意的事：
 
 - 網站不在 `https://tboydar.github.io` 的話，先改 `worker/wrangler.jsonc` 的 `ALLOWED_ORIGINS`，不然會被擋。
-- 免費額度每天 10,000 neurons，估計約 650 題。Workers Free 方案用完就停，畫面改用規則；Workers Paid 方案會開始計費。估法和限制見 [ADR 5](docs/adr/0005-worker-limits-and-cost.md)。
-- 要停掉：刪除 `READER_URL` 變數並重跑部署；Worker 用 `npx wrangler@4 delete --config worker/wrangler.jsonc` 移除。
+- 全站每天最多 100 題（`worker/wrangler.jsonc` 的 `DAILY_READS`），用完就改用規則，台灣時間早上 8 點重新計算。估計最多用 3,600 neurons，在每天免費的 10,000 以內。估法和限制見 [ADR 5](docs/adr/0005-worker-limits-and-cost.md)。
+- 要馬上停掉 AI：在 Cloudflare 後台把 Worker 的 `DAILY_READS` 改成 0，畫面就改用規則。下次部署會還原成設定檔的數字，要長期停用請改設定檔。
+- 要整個移除：刪除 `READER_URL` 變數並重跑部署；Worker 用 `npx wrangler@4 delete --config worker/wrangler.jsonc` 移除。
 - 自動測試用的是假的模型回覆，所以測得到限制、退回和畫面，測不到模型讀得準不準。接上之後請自己問幾題，對一下畫面上「讀到的條件」。
 
 ## 測試蓋到哪裡
@@ -91,6 +93,7 @@ curl https://<Worker 網址>/health
 - 單元測試：資料每次產生都相同、權限遮蔽、九個指標和 SQLite 的結果一致、讀題規則、Worker 的每一種拒絕和錯誤。
 - 頁面測試：四種身分打開七個頁面；同一個數字在問數據、月報表、指標口徑一致；預設身分走得完主要流程；問題裡的 HTML 只當文字。
 - 瀏覽器測試：電腦（1280）和手機（390）兩種寬度，檢查版面不會左右捲、無障礙規則、鍵盤操作、AI 成功與失敗的畫面。
+- Worker 打包：每次部署前先用 `bun run worker:dry-run` 試打包，不需要登入。
 
 ## 設計決定
 

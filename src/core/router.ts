@@ -6,7 +6,7 @@ export interface Route {
   query: URLSearchParams;
 }
 
-export const HOME = '/ask';
+export const HOME = '/overview';
 
 export function currentRoute(): Route {
   const [path, query = ''] = (location.hash.replace(/^#/, '') || HOME).split('?');

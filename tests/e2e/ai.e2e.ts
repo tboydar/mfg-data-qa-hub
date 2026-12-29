@@ -26,7 +26,7 @@ const ask = async (page: Page, question: string): Promise<void> => {
 test('AI 讀題：寫明是 AI 讀的，送出去的只有問題', async ({ page }, info) => {
   const query = { metrics: ['yield'], from: '2026-11', to: '2026-11', plants: ['P2'], groupBy: null };
   const sent = await worker(page, 200, { ok: true, query, model: 'test-model' });
-  await page.goto('./');
+  await page.goto('./#/ask');
   await ask(page, '二廠最近做得好不好');
   await expect(page.locator('#reader')).toContainText('AI 讀題');
   await expect(page.locator('#reader')).toContainText('test-model');
@@ -42,7 +42,7 @@ for (const [name, status, body, text] of [
 ] as const) {
   test(`${name}：改用規則，答案照樣出來`, async ({ page }, info) => {
     await worker(page, status, body);
-    await page.goto('./');
+    await page.goto('./#/ask');
     await ask(page, '二廠上個月的良率');
     await expect(page.locator('#reader')).toContainText('規則模擬');
     await expect(page.locator('#reader')).toContainText(text);
@@ -53,7 +53,7 @@ for (const [name, status, body, text] of [
 
 test('連不到 Worker：改用規則', async ({ page }) => {
   await page.route(WORKER, (route) => route.abort());
-  await page.goto('./');
+  await page.goto('./#/ask');
   await ask(page, '二廠上個月的良率');
   await expect(page.locator('#reader')).toContainText('連不到 AI 服務');
   await expect(page.locator('#answer .value')).toHaveText(/%$/);
@@ -61,7 +61,7 @@ test('連不到 Worker：改用規則', async ({ page }) => {
 
 test('選了規則模擬就不會呼叫 Worker', async ({ page }) => {
   const sent = await worker(page, 200, { ok: false, error: 'model_error' });
-  await page.goto('./');
+  await page.goto('./#/ask');
   await page.locator('#reader-rules').check();
   await ask(page, '各廠良率');
   await expect(page.locator('#reader')).toContainText('你選了規則模擬');

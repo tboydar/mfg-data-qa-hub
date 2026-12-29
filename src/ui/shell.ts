@@ -1,5 +1,6 @@
-// 外框：示範控制列、導覽、目前這一頁。狀態或網址變了就重畫。
+// 外框：側邊選單、示範控制列、目前這一頁、圖的提示框。狀態或網址變了就重畫。
 
+import { mountTips } from '../charts/tip.ts';
 import { currentRoute, HOME, href } from '../core/router.ts';
 import { store } from '../core/store.ts';
 import { ROLE_IDS, ROLES, type RoleId } from '../domain/access.ts';
@@ -8,13 +9,25 @@ import { accessPage } from '../pages/access.ts';
 import { askPage } from '../pages/ask.ts';
 import { logPage } from '../pages/log.ts';
 import { metricsPage } from '../pages/metrics.ts';
+import { overviewPage } from '../pages/overview.ts';
 import type { Page } from '../pages/page.ts';
 import { reportPage } from '../pages/report.ts';
 import { sourcesPage } from '../pages/sources.ts';
 import { $, html, on, type Safe, setHtml, toast } from './dom.ts';
 import { roleName } from './format.ts';
+import { type IconId, icon, lamp } from './icons.ts';
 
-export const PAGES: readonly Page[] = [askPage, reportPage, metricsPage, sourcesPage, accessPage, logPage, aboutPage];
+const MENU: readonly (readonly [Page, IconId])[] = [
+  [overviewPage, 'factory'],
+  [askPage, 'ask'],
+  [reportPage, 'report'],
+  [metricsPage, 'ruler'],
+  [sourcesPage, 'database'],
+  [accessPage, 'key'],
+  [logPage, 'list'],
+  [aboutPage, 'info'],
+];
+export const PAGES: readonly Page[] = MENU.map(([page]) => page);
 
 const demoBar = (): Safe => {
   const { role } = store.state;
@@ -29,19 +42,22 @@ const demoBar = (): Safe => {
 };
 
 const nav = (current: string): Safe =>
-  html`<ul>${PAGES.map((page) => html`<li><a href="${href(page.path)}" ${page.path === current ? 'aria-current="page"' : ''}>${page.title}</a></li>`)}</ul>`;
+  html`<ul>${MENU.map(([page, id]) => html`<li><a href="${href(page.path)}" ${page.path === current ? 'aria-current="page"' : ''}>${icon(id)}${page.title}</a></li>`)}</ul>`;
 
 export function mountShell(root: HTMLElement): void {
   root.innerHTML = html`
     <a class="skip" href="#main" id="skip">跳到內容</a>
+    <header class="side"><p class="brand">${lamp('green')}<span>製造業問數據助理<small>作品集 Demo，資料全部虛構</small></span></p><nav id="nav" aria-label="主選單"></nav></header>
     <aside class="demo-bar" id="demo-bar" aria-label="Demo 控制"></aside>
-    <header class="top"><p class="brand">製造業問數據助理<small>作品集 Demo，資料全部虛構</small></p><nav id="nav" aria-label="主選單"></nav></header>
     <main id="main" tabindex="-1"></main>
     <footer class="foot"><p>作品集 Demo。公司、客戶、產品與數字全部虛構，與任何真實公司無關。</p></footer>
+    <div id="tip" aria-hidden="true"></div>
     <div id="toast" role="status"></div>`.text;
 
   const main = $('#main');
+  const tips = mountTips(root, $('#tip'));
   let shownPath = '';
+  let shownWidth = document.documentElement.clientWidth;
 
   const draw = (): void => {
     const route = currentRoute();
@@ -52,14 +68,17 @@ export function mountShell(root: HTMLElement): void {
       return;
     }
     document.title = `${page.title}｜製造業問數據助理 Demo`;
+    tips.hide();
     setHtml($('#demo-bar'), demoBar());
     setHtml($('#nav'), nav(page.path));
     setHtml(main, page.render(route));
+    page.after?.(draw);
   };
 
   const go = (first: boolean): void => {
     const route = currentRoute();
     const moved = route.path !== shownPath;
+    if (moved) PAGES.find((p) => p.path === shownPath)?.leave?.();
     shownPath = route.path;
     PAGES.find((p) => p.path === route.path)?.enter?.(route, draw);
     draw();
@@ -93,5 +112,16 @@ export function mountShell(root: HTMLElement): void {
   });
   store.subscribe(draw);
   window.addEventListener('hashchange', () => go(false));
+  // 圖照實際寬度畫，寬度變了要重畫。手機捲動時網址列收合只改高度，不用理會
+  let waiting = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(waiting);
+    waiting = window.setTimeout(() => {
+      const width = document.documentElement.clientWidth;
+      if (width === shownWidth) return;
+      shownWidth = width;
+      draw();
+    }, 150);
+  });
   go(true);
 }

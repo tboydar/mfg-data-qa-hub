@@ -1,5 +1,6 @@
 // 問數據：打一句話，看到自己權限內的數字，每個數字都能打開來源、公式和查詢紀錄。
 
+import { answerCharts } from '../charts/answer-charts.ts';
 import { href } from '../core/router.ts';
 import { FIRST_QUESTION, store } from '../core/store.ts';
 import { TABLES } from '../data/model.ts';
@@ -231,6 +232,7 @@ function result(): Safe {
       ${answerTable(found)}
       ${groupTable(found)}
     </section>
+    ${answerCharts(found, grants)}
     ${evidence(found, reading, logId)}
     ${comparison(found)}`;
 }
